@@ -1,0 +1,31 @@
+name: Atualizar jogadores DE LA CAL 2026
+on:
+  schedule:
+    - cron: '43 9 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'de-la-cal/sync_players.py'
+      - '.github/workflows/de-la-cal-players.yml'
+permissions:
+  contents: write
+concurrency:
+  group: de-la-cal-players
+  cancel-in-progress: false
+jobs:
+  jogadores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar dados ESPN dos jogadores
+        run: python de-la-cal/sync_players.py
+      - name: Salvar jogadores atualizados
+        run: |
+          git diff --quiet -- de-la-cal/player-stats-2026.json && exit 0
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add de-la-cal/player-stats-2026.json
+          git commit -m "Atualizar jogadores do Brasileirão 2026"
+          git pull --rebase
+          git push
