@@ -94,7 +94,8 @@ function playerPool(team,base,extra){
  for(const p of saved){
   const match=players.find(x=>canonical(x.name)===canonical(p.name));
   if(match){
-   for(const field of ["espnId","position","number","age","nationality","games","starts","minutes","assists","shots","shotsOnTarget","yellowCards","redCards","saves","photo"]){
+   if((match.goals===undefined||match.goals===null)&&p.goals!==undefined)match.goals=p.goals;
+   for(const field of ["espnId","position","number","age","nationality","games","starts","minutes","assists","shots","shotsOnTarget","yellowCards","redCards","saves","cleanSheets","foulsCommitted","foulsSuffered","offsides","tackles","interceptions","totalPasses","accuratePasses","clearances","photo"]){
     if(p[field]!==null&&p[field]!==undefined&&p[field]!=="")match[field]=p[field];
    }
   }else if(p.name)players.push({...p,club:team,origin:"espn"});
@@ -208,9 +209,28 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
   stat(stats,"Partidas",found.games);
   stat(stats,"Assistências",found.assists);
   stat(stats,"Minutos",found.minutes);
+  const derived=[];
+  if(hasValue(found.goals)&&hasValue(found.assists)){
+   derived.push(["Participações em gols",number(found.goals)+number(found.assists),"Gols + assistências"]);
+  }
+  if(number(found.minutes)>0){
+   if(hasValue(found.goals))derived.push(["Gols por 90 min",(number(found.goals)*90/number(found.minutes)).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),"Gols por tempo jogado"]);
+   if(hasValue(found.assists))derived.push(["Assistências por 90 min",(number(found.assists)*90/number(found.minutes)).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}),"Assistências por tempo jogado"]);
+  }
+  if(number(found.totalPasses)>0&&hasValue(found.accuratePasses)){
+   derived.push(["Precisão de passe",Math.round(number(found.accuratePasses)/number(found.totalPasses)*100)+"%","Acertos / tentativas"]);
+  }
+  if(derived.length){
+   const extras=el("div",section,"player-derived");
+   for(const [label,n,detail] of derived)stat(extras,label,n,detail);
+  }
   const metrics=[
    ["Titularidades","starts"],["Chutes","shots"],["Chutes no gol","shotsOnTarget"],
-   ["Cartões amarelos","yellowCards"],["Cartões vermelhos","redCards"],["Defesas","saves"]
+   ["Cartões amarelos","yellowCards"],["Cartões vermelhos","redCards"],
+   ["Faltas cometidas","foulsCommitted"],["Faltas sofridas","foulsSuffered"],
+   ["Impedimentos","offsides"],["Desarmes","tackles"],["Interceptações","interceptions"],
+   ["Passes","totalPasses"],["Passes certos","accuratePasses"],["Cortes","clearances"],
+   ...(posLabel(found.position)==="Goleiro"?[["Defesas","saves"],["Jogos sem sofrer gols","cleanSheets"]]:[])
   ].filter(([label,k])=>hasValue(found[k]));
   if(metrics.length){
    const other=el("section",section,"player-extra");
@@ -219,7 +239,8 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
    for(const [label,field] of metrics)stat(grid,label,found[field]);
   }
   const provenance=el("div",section,"player-provenance");
-  el("p",provenance,null,"Gols: registros do Brasileirão 2026. Demais números e dados biográficos: ESPN, quando disponíveis.");
+  el("p",provenance,null,"Dados da Série A 2026: gols do registro do campeonato; jogos, assistências, minutos e outras estatísticas da ESPN quando disponíveis.");
+  if(extra?.updatedAt)el("p",provenance,null,"Última coleta ESPN: "+new Date(extra.updatedAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Sao_Paulo"})+".");
   el("p",provenance,null,"Valores ausentes são exibidos como —, não como zero.");
   if(found.espnId){
    const external=el("a",provenance,"player-external","Ver perfil na ESPN ↗");
