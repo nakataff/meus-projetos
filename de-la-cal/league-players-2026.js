@@ -60,7 +60,7 @@ async function render(area,json,crest){
  let records=[],limit=40;
  function refresh(){
   const q=normalize(search.value),team=teams.value||"all",pos=positions.value||"all",metric=metrics.value||"goals";
-  let filtered=records.filter(p=>(!q||normalize(p.name).includes(q))&&(team==="all"||p.club===team)&&(pos==="all"||position(p.position)===pos));
+  let filtered=records.filter(p=>(!q||scope.DLCPlayers.searchableName(p.club,p).includes(q))&&(team==="all"||p.club===team)&&(pos==="all"||position(p.position)===pos));
   filtered=sortBy(filtered,metric);
   list.replaceChildren();foot.replaceChildren();
   if(!filtered.length){E("p",list,"players-empty","Nenhum atleta corresponde aos filtros.");return}
