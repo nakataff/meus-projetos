@@ -37,11 +37,11 @@ async function showBrazilClub(area,id){
  const campaign=editionStandings.find(row=>row[1]===name);
  if(campaign)el("p",campaign[0]+"º · "+campaign[2]+" pontos em "+campaign[3]+" jogos · "+campaign[4]+"V / "+campaign[5]+"E / "+campaign[6]+"D",area);
  DLCUI.renderClub(area,name,matchArchive,editionStandings,crest);
+ const loadTeams=async()=>{const d=await json(base("bra.1")+"teams?limit=100");return d?.sports?.[0]?.leagues?.[0]?.teams?.map(x=>x.team)||[]};
+ DLCPlayers.renderTeam(area,name,club,json,loadTeams,crest);
  const history=matchArchive.filter(g=>(g[1]===name||g[2]===name)&&g[3]!==null);
  const recent=el("article","",area);el("h3","Últimas rodadas",recent);
  matchList(recent,history.slice(-5).reverse());
- const loadTeams=async()=>{const d=await json(base("bra.1")+"teams?limit=100");return d?.sports?.[0]?.leagues?.[0]?.teams?.map(x=>x.team)||[]};
- DLCPlayers.renderTeam(area,name,club,json,loadTeams,crest);
 }
 const clubCrests={"Chapecoense":"https://images.fotmob.com/image_resources/logo/teamlogo/197693.png","Palmeiras":"https://images.fotmob.com/image_resources/logo/teamlogo/10283.png","Botafogo":"https://images.fotmob.com/image_resources/logo/teamlogo/8517.png","Bahia":"https://images.fotmob.com/image_resources/logo/teamlogo/7877.png","São Paulo":"https://images.fotmob.com/image_resources/logo/teamlogo/10277.png","Cruzeiro":"https://images.fotmob.com/image_resources/logo/teamlogo/9781.png","Bragantino":"https://images.fotmob.com/image_resources/logo/teamlogo/109705.png","Atlético-MG":"https://images.fotmob.com/image_resources/logo/teamlogo/10272.png","Vasco":"https://images.fotmob.com/image_resources/logo/teamlogo/10276.png","Remo":"https://images.fotmob.com/image_resources/logo/teamlogo/1626.png","Mirassol":"https://images.fotmob.com/image_resources/logo/teamlogo/163782.png","Coritiba":"https://images.fotmob.com/image_resources/logo/teamlogo/9767.png","Flamengo":"https://images.fotmob.com/image_resources/logo/teamlogo/9770.png","Grêmio":"https://images.fotmob.com/image_resources/logo/teamlogo/9769.png","Corinthians":"https://images.fotmob.com/image_resources/logo/teamlogo/9808.png","Santos":"https://images.fotmob.com/image_resources/logo/teamlogo/8514.png","Internacional":"https://images.fotmob.com/image_resources/logo/teamlogo/8702.png","Fluminense":"https://images.fotmob.com/image_resources/logo/teamlogo/9863.png","Athletico-PR":"https://images.fotmob.com/image_resources/logo/teamlogo/10273.png","Vitória":"https://images.fotmob.com/image_resources/logo/teamlogo/7733.png"};
 const crestLabels={"Athletico-PR":"CAP","Vitória":"ECV","Atlético-MG":"CAM","São Paulo":"SPFC","Flamengo":"FLA","Palmeiras":"PAL","Vasco":"VAS","Botafogo":"BOT","Corinthians":"COR"};
