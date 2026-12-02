@@ -909,7 +909,8 @@
       }
     ],
     "gf": 56,
-    "ga": 47
+    "ga": 47,
+    "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/10273.png"
   },
   "Flamengo": {
     "players": [
@@ -1381,6 +1382,7 @@
       }
     ],
     "gf": 42,
-    "ga": 54
+    "ga": 54,
+    "logo": "https://images.fotmob.com/image_resources/logo/teamlogo/7733.png"
   }
 }
