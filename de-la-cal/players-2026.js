@@ -149,6 +149,16 @@ function playerPool(team,base,extra){
  const seen=new Set();
  return players.filter(p=>{const k=canonical(p.name);if(seen.has(k))return false;seen.add(k);return true});
 }
+function findBySlug(team,slug,players){
+ const direct=players.find(p=>key(p.name)===slug);
+ if(direct)return direct;
+ const alias=NAME_ALIASES[team]?.[slug];
+ if(alias)return players.find(p=>key(p.name)===alias)||null;
+ // Links criados quando o site usava apenas o nome curto.
+ const token=slug.split("-");if(token.length!==1||slug.length<5)return null;
+ const candidates=players.filter(p=>key(p.name).split("-").includes(slug));
+ return candidates.length===1?candidates[0]:null;
+}
 function hasValue(v){return v!==null&&v!==undefined&&v!==""}
 async function loadExtras(json){
  if(cache.extra!==null)return cache.extra;
@@ -234,12 +244,12 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
  const team=Object.keys(clubs).find(k=>key(k)===teamSlug);
  if(!team||!playerSlug){el("p",area,"players-empty","Jogador não encontrado.");return}
  let players=playerPool(team,clubs[team],null);
- let found=players.find(p=>key(p.name)===playerSlug)||null;
+ let found=findBySlug(team,playerSlug,players);
  let waiting=true;
  const section=el("section",area,"player-profile");
  function draw(extra){
   players=playerPool(team,clubs[team],extra);
-  found=players.find(p=>key(p.name)===playerSlug)||found;
+  found=findBySlug(team,playerSlug,players)||found;
   section.replaceChildren();
   if(!found){el("p",section,"players-empty",waiting?"Carregando dados do jogador…":"Jogador não encontrado nesta temporada.");return}
   const back=el("a",section,"player-back","← Voltar ao "+team);back.href="#club/bra.1/"+key(team);
@@ -306,11 +316,11 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
  draw(null);
  (async()=>{
   const extra=await loadExtras(json);waiting=false;draw(extra);
-  const cached=playerPool(team,clubs[team],extra).find(x=>key(x.name)===playerSlug);
+  const cached=findBySlug(team,playerSlug,playerPool(team,clubs[team],extra));
   if(cached && number(cached.games)!==null && number(cached.assists)!==null && number(cached.minutes)!==null)return;
   const roster=await loadRoster(team,teamLoader,json);
   if(roster.length){draw(extra)}
-  const p=playerPool(team,clubs[team],extra).find(x=>key(x.name)===playerSlug);
+  const p=findBySlug(team,playerSlug,playerPool(team,clubs[team],extra));
   if(!p?.espnId)return;
   try{
    const data=await json("https://sports.core.api.espn.com/v2/sports/soccer/leagues/bra.1/seasons/2026/types/1/athletes/"+encodeURIComponent(p.espnId)+"/statistics");
