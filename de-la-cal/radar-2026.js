@@ -91,10 +91,9 @@ function renderRadar(anchor,matches,table,crest){
     const btn=E('button',controls,'radar-metric');
     btn.type='button';btn.dataset.metric=metric.key;btn.setAttribute('aria-pressed','false');
     E('small',btn,'radar-label',metric.title);
-    const entry=E('span',btn,'radar-main');teamAnchor(entry,team.name,crest);
+    const entry=E('span',btn,'radar-main');E('span',entry,'radar-team-name',team.name);if(typeof crest==='function')crest(entry,team.name,25);
     E('strong',btn,'radar-value',metric.format(team));
     btn.addEventListener('click',()=>choose(metric));
-    // Nested anchor navigates directly; ignore clicks on the anchor for metric activation.
     buttons.push(btn);
   }
   anchor.insertAdjacentElement('afterend',wrap);
