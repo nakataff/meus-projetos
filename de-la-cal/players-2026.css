@@ -94,3 +94,16 @@
  .player-stat{min-height:110px;padding:13px}
  .player-other-row{gap:8px}
 }
+
+/* Derivados calculados somente quando há dados suficientes. */
+.player-derived{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:-8px 0 22px}
+.player-derived .player-stat{min-height:99px;background:#173025;border-color:#173025}
+.player-derived .player-stat small{color:#afcaa6}
+.player-derived .player-stat strong{font-size:35px;color:#d8fa85}
+.player-derived .player-stat span{color:#c2d8b8}
+#view .player-extra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+@media(max-width:570px){
+ .player-derived{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .player-derived .player-stat{min-height:92px}
+ .player-derived .player-stat strong{font-size:28px}
+}
