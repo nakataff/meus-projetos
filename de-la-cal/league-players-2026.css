@@ -1,0 +1,61 @@
+/* DE LA CAL · Rankings completos de jogadores (Série A 2026) */
+.league-players{
+  background:#fff;border:1px solid #d9e2d7;border-radius:16px;
+  padding:clamp(17px,2.8vw,31px);box-shadow:0 9px 26px #11220f0d
+}
+.league-players-head h3{font:italic 900 clamp(2.7rem,5vw,4rem)/.96 var(--display);text-transform:uppercase;margin:6px 0 11px}
+.league-players-description{font-weight:700;font-size:12px;color:#718372;margin:0 0 20px}
+.league-players-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.league-players-leader{display:flex;flex-direction:column;justify-content:center;min-height:107px;gap:7px;text-decoration:none;
+  border-radius:12px;padding:16px;background:#11271d;color:#f4faed;border:1px solid #254331}
+.league-players-leader:hover{background:#1e4130;transform:translateY(-1px)}
+.league-players-leader small{text-transform:uppercase;letter-spacing:.07em;color:#b0d397;font-size:10px;font-weight:900}
+.league-players-leader strong{font:italic 900 25px/1 var(--display)}
+.league-players-leader span{font-size:11px;color:#b7cbb8}
+.league-players-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:9px;padding:13px;background:#f2f6ee;border:1px solid #e1e9dd;border-radius:10px}
+.league-players-controls select,.league-players-controls input{width:100%;min-width:0;background:#fff;border:1px solid #d5e1ce;border-radius:8px;padding:11px 12px;font-size:12px;font-weight:800}
+.league-players-hint{color:#708774;font-size:11px;font-weight:600;margin:14px 0}
+.league-players-results{border:1px solid #e4e9e0;border-radius:11px;overflow:hidden}
+.league-player-row{display:grid;grid-template-columns:34px 42px minmax(0,1fr) 60px 126px 13px;gap:12px;align-items:center;min-height:69px;
+  padding:9px 16px;background:#fff;border-bottom:1px solid #e6ebe3;text-decoration:none;color:#223527}
+.league-player-row:hover{background:#f3f9ec}
+.league-player-row:last-child{border-bottom:0}
+.league-player-rank{font:italic 900 21px/1 var(--display);color:#92a28d}
+.league-player-photo{display:grid;place-items:center;height:42px;width:42px;background:#eef3ea;border-radius:8px;overflow:hidden}
+.league-player-photo img{height:100%;width:100%;object-fit:cover;object-position:top}
+.league-avatar{font:italic 900 24px var(--display);color:#6a9460}
+.league-player-who{display:flex;flex-direction:column;min-width:0;gap:3px}
+.league-player-who strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.league-player-who small{color:#718576;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.league-player-stat{font:italic 900 27px/1 var(--display);color:#416e27;text-align:right}
+.league-player-data{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
+.league-player-data small{color:#728475;font-size:10px;font-weight:900}
+.league-player-arrow{color:#80a26a;font-size:15px;font-weight:900}
+.league-players-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:17px}
+.league-players-count{color:#788a79;font-size:10px;font-weight:800}
+.league-players-more{border-radius:8px;background:#1b3322;border:1px solid #1b3322;color:#d8fa88;padding:11px 17px;font-size:12px;font-weight:900}
+.league-players-more:hover{background:#2c4c29}
+@media(max-width:850px){
+ .league-players-summary{grid-template-columns:1fr 1fr}
+ .league-players-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .league-player-row{grid-template-columns:28px 37px minmax(0,1fr) 50px 83px 10px;gap:7px;padding:9px 11px}
+ .league-player-photo{width:37px;height:37px}
+ .league-player-data{gap:3px}
+}
+@media(max-width:520px){
+ .league-players{padding:16px 10px}
+ .league-players-summary{grid-template-columns:1fr 1fr;gap:7px}
+ .league-players-leader{padding:12px;min-height:101px}
+ .league-players-leader strong{font-size:21px}
+ .league-players-leader span{font-size:10px}
+ .league-players-controls{padding:8px;gap:6px}
+ .league-players-controls select,.league-players-controls input{font-size:11px;padding:9px 8px}
+ .league-player-row{grid-template-columns:23px 34px minmax(0,1fr) 37px 10px;gap:6px;min-height:58px;padding:9px 7px}
+ .league-player-photo{height:34px;width:34px}
+ .league-player-rank{font-size:18px}
+ .league-player-who strong{font-size:11px}
+ .league-player-who small{font-size:9px}
+ .league-player-stat{font-size:23px}
+ .league-player-data{display:none}
+ .league-player-arrow{font-size:12px}
+}
