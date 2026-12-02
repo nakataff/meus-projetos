@@ -43,7 +43,7 @@ const safePhoto=(url)=>{
 };
 function image(parent,player,large=false){
  const wrap=el("div",parent,large?"player-photo player-photo-lg":"player-photo");
- const src=safePhoto(player.photo);
+ const src=safePhoto(player.photo || (player.espnId?"https://a.espncdn.com/i/headshots/soccer/players/full/"+encodeURIComponent(player.espnId)+".png":null));
  if(src){const img=el("img",wrap);img.src=src;img.alt="Foto de "+player.name;img.loading="lazy";
   img.onerror=()=>{img.remove();if(!wrap.querySelector(".player-avatar"))el("span",wrap,"player-avatar",player.name?.slice(0,1)||"?")};
  }else el("span",wrap,"player-avatar",player.name?.slice(0,1)||"?");
@@ -185,6 +185,10 @@ function renderTeam(area,team,base,json,teamLoader,crest){
  refresh(null);
  (async()=>{
   const extra=await loadExtras(json);refresh(extra);
+  if((extra?.teams?.[team]?.players?.length||0)>=18){
+   state.textContent="Números de 2026 · ESPN + registros do campeonato";
+   return;
+  }
   const roster=await loadRoster(team,teamLoader,json);
   if(roster.length){refresh(extra);state.textContent="Gols registrados · elenco e perfis ESPN";}
  })();
@@ -266,6 +270,8 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
  draw(null);
  (async()=>{
   const extra=await loadExtras(json);waiting=false;draw(extra);
+  const cached=playerPool(team,clubs[team],extra).find(x=>key(x.name)===playerSlug);
+  if(cached && number(cached.games)!==null && number(cached.assists)!==null && number(cached.minutes)!==null)return;
   const roster=await loadRoster(team,teamLoader,json);
   if(roster.length){draw(extra)}
   const p=playerPool(team,clubs[team],extra).find(x=>key(x.name)===playerSlug);
