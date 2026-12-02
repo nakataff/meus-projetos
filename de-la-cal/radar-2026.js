@@ -74,7 +74,8 @@ function renderRadar(anchor,matches,table,crest){
     E('div',topTitle,'radar-leaderboard-hint','SÉRIE A 2026');
     listRows.replaceChildren();
     const sorted=ordered(all,metric);
-    const highest=Math.max(...all.map(t=>metric.val(t)),0);
+    const vals=all.map(t=>metric.val(t));
+    const highest=Math.max(...vals,0),lowest=Math.min(...vals);
     sorted.slice(0,5).forEach((team,i)=>{
       const row=E('div',listRows,'radar-row');
       E('strong',row,'radar-place',String(i+1).padStart(2,'0'));
@@ -82,7 +83,10 @@ function renderRadar(anchor,matches,table,crest){
       teamAnchor(detail,team.name,crest);
       const track=E('div',detail,'radar-progress');
       const fill=E('span',track,'radar-progress-fill');
-      fill.style.width=(highest===0?0:Math.max(0,Math.min(100,metric.val(team)/highest*100)))+'%';
+      const normalized=metric.sort==='asc'
+        ? (highest===lowest?100:20+80*(highest-metric.val(team))/(highest-lowest))
+        : (highest===0?0:metric.val(team)/highest*100);
+      fill.style.width=Math.max(0,Math.min(100,normalized))+'%';
       E('b',row,'radar-number',metric.format(team));
     });
   }
