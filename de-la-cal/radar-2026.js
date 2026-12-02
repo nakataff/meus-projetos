@@ -194,5 +194,40 @@ function renderMatch(area,g,matches,standings,crest){
   }
   E('small',card,'insight-source','Comparação considera toda a campanha registrada até a última atualização, inclusive partidas posteriores a esta rodada, quando houver.');
 }
-scope.DLCUI={renderRadar,renderStandingsForm,renderClub,renderMatch};
+function renderClubDirectory(area,clubs,matches,standings,crest){
+  const byTeam=new Map(scope.DLCStats.summary(matches,standings).map(t=>[t.name,t]));
+  const bar=E('div',area,'club-directory-toolbar');
+  const search=E('input',bar,'club-directory-search');
+  search.type='search';search.placeholder='Pesquisar clube…';
+  search.setAttribute('aria-label','Pesquisar clube na Série A');
+  const counter=E('span',bar,'club-directory-count');
+  const grid=E('div',area,'club-directory-grid');
+  const names=Object.keys(clubs).sort((a,b)=>(byTeam.get(a)?.position??99)-(byTeam.get(b)?.position??99));
+  const items=[];
+  for(const name of names){
+    const st=byTeam.get(name);
+    const card=E('a',grid,'club-directory-card');card.href=url(name);
+    const crestHolder=E('span',card,'club-directory-crest');
+    if(typeof crest==='function')crest(crestHolder,name,43);
+    const middle=E('div',card,'club-directory-detail');
+    E('span',middle,'club-directory-rank',st?.position?st.position+'º NA TABELA':'BRASILEIRÃO 2026');
+    E('strong',middle,'club-directory-name',name);
+    if(st)form(middle,st.lastFive);
+    const right=E('div',card,'club-directory-points');
+    E('b',right,null,st?(st.tablePoints??st.points):'—');
+    E('small',right,null,'PONTOS');
+    items.push({name,card});
+  }
+  function apply(){
+    const q=slug(search.value).replace(/-$/,'');
+    let shown=0;
+    for(const item of items){
+      const visible=slug(item.name).includes(q);
+      item.card.hidden=!visible;if(visible)shown++;
+    }
+    counter.textContent=shown+' de '+items.length+' clubes';
+  }
+  search.addEventListener('input',apply);apply();
+}
+scope.DLCUI={renderRadar,renderStandingsForm,renderClub,renderMatch,renderClubDirectory};
 })(window);
