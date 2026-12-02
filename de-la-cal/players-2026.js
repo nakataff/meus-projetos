@@ -148,16 +148,21 @@ function renderTeam(area,team,base,json,teamLoader,crest){
  const controls=el("div",panel,"players-controls");
  const search=el("input",controls,"players-search");search.type="search";search.placeholder="Buscar jogador...";search.setAttribute("aria-label","Buscar jogador");
  const sort=el("select",controls,"players-sort");
- for(const [id,label] of [["goals","Mais gols"],["assists","Mais assistências"],["games","Mais jogos"],["name","Nome A–Z"]]){const option=new Option(label,id);sort.add(option)}
+ for(const [id,label] of [["goals","Mais gols"],["assists","Mais assistências"],["involvements","Participações em gol"],["games","Mais jogos"],["name","Nome A–Z"]]){const option=new Option(label,id);sort.add(option)}
+ const position=el("select",controls,"players-filter");
+ for(const [id,label] of [["all","Todas posições"],["Goleiro","Goleiros"],["Defensor","Defensores"],["Meio-campista","Meio-campistas"],["Atacante","Atacantes"]])position.add(new Option(label,id));
  const count=el("span",controls,"players-count");
  const list=el("div",panel,"players-list");
- const note=el("p",panel,"players-note","— indica estatística ainda não disponível na fonte. Não significa zero.");
+ el("p",panel,"players-note","— indica estatística ainda não disponível na fonte. Não significa zero.");
  let current=[];
  function display(){
   const q=key(search.value),type=sort.value||"goals";
-  const entries=current.filter(p=>key(p.name).includes(q))
+  const sortValue=p=>type==="involvements"
+   ?(number(p.goals)!==null&&number(p.assists)!==null?number(p.goals)+number(p.assists):-1)
+   :(number(p[type])??-1);
+  const entries=current.filter(p=>key(p.name).includes(q)&&(position.value==="all"||!position.value||posLabel(p.position)===position.value))
    .sort((a,b)=>type==="name"?a.name.localeCompare(b.name,"pt-BR"):
-    (number(b[type])??-1)-(number(a[type])??-1)||a.name.localeCompare(b.name,"pt-BR"));
+    sortValue(b)-sortValue(a)||a.name.localeCompare(b.name,"pt-BR"));
   list.replaceChildren();count.textContent=entries.length+" jogadores";
   for(const p of entries){
    const card=el("a",list,"player-item");
@@ -176,7 +181,7 @@ function renderTeam(area,team,base,json,teamLoader,crest){
   if(!entries.length)el("p",list,"players-empty","Nenhum jogador encontrado.");
  }
  function refresh(extra){current=playerPool(team,base,extra);display()}
- search.addEventListener("input",display);sort.addEventListener("change",display);
+ search.addEventListener("input",display);sort.addEventListener("change",display);position.addEventListener("change",display);
  refresh(null);
  (async()=>{
   const extra=await loadExtras(json);refresh(extra);
