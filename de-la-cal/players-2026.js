@@ -149,6 +149,13 @@ function playerPool(team,base,extra){
  const seen=new Set();
  return players.filter(p=>{const k=canonical(p.name);if(seen.has(k))return false;seen.add(k);return true});
 }
+function searchableName(team,player){
+ const own=key(player?.name||"");
+ const aliases=Object.entries(NAME_ALIASES[team]||{})
+  .filter(([,official])=>official===own)
+  .map(([nickname])=>nickname);
+ return [own,...aliases].join(" ");
+}
 function findBySlug(team,slug,players){
  const direct=players.find(p=>key(p.name)===slug);
  if(direct)return direct;
@@ -213,7 +220,7 @@ function renderTeam(area,team,base,json,teamLoader,crest){
   const sortValue=p=>type==="involvements"
    ?(number(p.goals)!==null&&number(p.assists)!==null?number(p.goals)+number(p.assists):-1)
    :(number(p[type])??-1);
-  const entries=current.filter(p=>key(p.name).includes(q)&&(position.value==="all"||!position.value||posLabel(p.position)===position.value))
+  const entries=current.filter(p=>searchableName(team,p).includes(q)&&(position.value==="all"||!position.value||posLabel(p.position)===position.value))
    .sort((a,b)=>type==="name"?a.name.localeCompare(b.name,"pt-BR"):
     sortValue(b)-sortValue(a)||a.name.localeCompare(b.name,"pt-BR"));
   list.replaceChildren();count.textContent=entries.length+" jogadores";
@@ -367,5 +374,5 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
   }catch(e){/* valores locais continuam disponíveis */}
  })();
 }
-scope.DLCPlayers={renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL};
+scope.DLCPlayers={renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL,searchableName};
 })(window);
