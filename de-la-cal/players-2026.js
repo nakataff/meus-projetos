@@ -87,21 +87,54 @@ function parseStatPayload(data){
  };
  return Object.values(parsed).some(n=>n!==null)?parsed:null;
 }
+// Identidade canônica: quando existe a ficha completa da ESPN, não mistura nomes
+// do arquivo resumido de artilheiros no mesmo elenco.
+const NAME_ALIASES={
+ "Palmeiras":{"flaco-lopez":"jose-manuel-lopez","arias":"jhon-arias","giay":"agustin-giay","piquerez":"joaquin-piquerez"},
+ "Athletico-PR":{"viveros":"kevin-viveros","mendoza":"stiven-mendoza","vargas":"kerwin-vargas","esquivel":"lucas-esquivel","benavidez":"gaston-benavidez"},
+ "Vitória":{"tarzia":"diego-tarzia","baralhas":"gabriel-baralhas","britez":"emanuel-britez"},
+ "Corinthians":{"garro":"rodrigo-garro","angileri":"fabrizio-angileri","labyad":"zakaria-labyad","kaio-cesar":"kaio"},
+ "Santos":{"barreal":"alvaro-barreal","rollheiser":"benjamin-rollheiser","oliva":"christian-oliva","miguelito":"miguel-terceros"},
+ "Fluminense":{"savarino":"jefferson-savarino","canobbio":"agustin-canobbio","cano":"german-cano"},
+ "Internacional":{"bernabei":"alexander-bernabei","alerrandro":"alerrando"},
+ "Vasco":{"lescano":"alan-lescano","puma-rodriguez":"jose-luis-rodriguez"},
+ "Remo":{"galeano":"antonio-galeano"},
+ "Bragantino":{"eric-ramires":"eric-ramires"},
+ "Grêmio":{"pavon":"cristian-pavon"},
+ "Botafogo":{"montoro":"alvaro-montoro"}
+};
+function matchSaved(team,basePlayer,saved){
+ const alias=NAME_ALIASES[team]?.[key(basePlayer.name)];
+ const target=alias||canonical(basePlayer.name);
+ const exact=saved.find(p=>canonical(p.name)===target);
+ if(exact)return exact;
+ // Apelidos que correspondem a um sobrenome único, sem supor em caso ambíguo.
+ const tokens=key(basePlayer.name).split("-").filter(Boolean);
+ if(tokens.length!==1||tokens[0].length<5)return null;
+ const candidates=saved.filter(p=>key(p.name).split("-").includes(tokens[0]));
+ return candidates.length===1?candidates[0]:null;
+}
 function playerPool(team,base,extra){
  const roster=cache.club.get(team)||[];
- const saved=extra?.teams?.[team]?.players||[];
- const players=(base?.players||[]).map(p=>({...p,club:team,origin:"base"}));
- for(const p of saved){
-  const match=players.find(x=>canonical(x.name)===canonical(p.name));
-  if(match){
-   if((match.goals===undefined||match.goals===null)&&p.goals!==undefined)match.goals=p.goals;
-   for(const field of ["espnId","position","number","age","nationality","games","starts","minutes","assists","shots","shotsOnTarget","yellowCards","redCards","saves","cleanSheets","foulsCommitted","foulsSuffered","offsides","tackles","interceptions","totalPasses","accuratePasses","clearances","photo"]){
-    if(p[field]!==null&&p[field]!==undefined&&p[field]!=="")match[field]=p[field];
-   }
-  }else if(p.name)players.push({...p,club:team,origin:"espn"});
+ const source=extra?.teams?.[team]?.players||[];
+ const saved=source.filter(p=>p.name && number(p.games)!==null && number(p.games)>0);
+ const old=base?.players||[];
+ if(saved.length){
+  const players=saved.map(p=>({...p,club:team,origin:"espn"}));
+  for(const p of old){
+   const entry=matchSaved(team,p,players);
+   if(entry && !entry.photo && p.photo)entry.photo=p.photo;
+   // Não substitui gols ESPN pelos valores de outra fonte.
+  }
+  const seen=new Set();
+  return players.filter(p=>{
+   const id=p.espnId?"id:"+p.espnId:"name:"+canonical(p.name);
+   if(seen.has(id))return false;seen.add(id);return true;
+  });
  }
+ const players=old.map(p=>({...p,club:team,origin:"archive"}));
  for(const a of roster){
-  const target=players.find(p=>[a.displayName,a.shortName,a.fullName].some(name=>name && canonical(name)===canonical(p.name)));
+  const target=players.find(p=>[a.displayName,a.shortName,a.fullName].some(n=>n && canonical(n)===canonical(p.name)));
   const meta={
    espnId:String(a.id),position:posLabel(a.position),
    number:a.jersey||null,age:a.age||null,nationality:a.citizenship||null,
@@ -111,9 +144,7 @@ function playerPool(team,base,extra){
    for(const [field,v] of Object.entries(meta)){
     if(v!==null && (field!=="photo"||!target.photo))target[field]=v;
    }
-  }else{
-   players.push({name:a.displayName,club:team,origin:"roster",...meta});
-  }
+  }else players.push({name:a.displayName,club:team,origin:"roster",...meta});
  }
  const seen=new Set();
  return players.filter(p=>{const k=canonical(p.name);if(seen.has(k))return false;seen.add(k);return true});
@@ -144,7 +175,7 @@ function renderTeam(area,team,base,json,teamLoader,crest){
  const heading=el("div",panel,"players-section-head");
  const head=el("div",heading);el("small",head,"players-eyebrow","BRASILEIRÃO 2026 · NÚMEROS INDIVIDUAIS");
  el("h3",head,null,"Elenco e desempenho");
- const state=el("span",heading,"players-source","Gols: base do campeonato · demais dados conforme disponibilidade");
+ const state=el("span",heading,"players-source","Carregando dados individuais da temporada...");
  const controls=el("div",panel,"players-controls");
  const search=el("input",controls,"players-search");search.type="search";search.placeholder="Buscar jogador...";search.setAttribute("aria-label","Buscar jogador");
  const sort=el("select",controls,"players-sort");
@@ -180,17 +211,22 @@ function renderTeam(area,team,base,json,teamLoader,crest){
   }
   if(!entries.length)el("p",list,"players-empty","Nenhum jogador encontrado.");
  }
- function refresh(extra){current=playerPool(team,base,extra);display()}
+ function refresh(extra){
+  current=playerPool(team,base,extra);
+  display();
+  const saved=extra?.teams?.[team]?.players||[];
+  const valid=saved.filter(p=>number(p.games)>0);
+  if(valid.length){
+   state.textContent=valid.length+" atletas com números da Série A 2026 · Fonte: ESPN";
+  }else state.textContent="Cobertura ESPN indisponível · mostrando dados parciais da base";
+ }
  search.addEventListener("input",display);sort.addEventListener("change",display);position.addEventListener("change",display);
  refresh(null);
  (async()=>{
   const extra=await loadExtras(json);refresh(extra);
-  if((extra?.teams?.[team]?.players?.length||0)>=18){
-   state.textContent="Números de 2026 · ESPN + registros do campeonato";
-   return;
-  }
+  if((extra?.teams?.[team]?.players?.some(p=>number(p.games)>0)))return;
   const roster=await loadRoster(team,teamLoader,json);
-  if(roster.length){refresh(extra);state.textContent="Gols registrados · elenco e perfis ESPN";}
+  if(roster.length)refresh(extra);
  })();
 }
 function renderProfile(area,slug,clubs,json,teamLoader,crest){
@@ -249,7 +285,7 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
    for(const [label,field] of metrics)stat(grid,label,found[field]);
   }
   const provenance=el("div",section,"player-provenance");
-  el("p",provenance,null,"Dados da Série A 2026: gols do registro do campeonato; jogos, assistências, minutos e outras estatísticas da ESPN quando disponíveis.");
+  el("p",provenance,null,found.origin==="espn"?"Estatísticas da Série A 2026 obtidas da ESPN. Dados consolidados por jogador e clube.":"Registro parcial de gols de 2026; estatísticas adicionais podem estar indisponíveis.");
   if(extra?.updatedAt)el("p",provenance,null,"Última coleta ESPN: "+new Date(extra.updatedAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Sao_Paulo"})+".");
   el("p",provenance,null,"Valores ausentes são exibidos como —, não como zero.");
   if(found.espnId){
