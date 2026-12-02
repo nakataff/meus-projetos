@@ -24,6 +24,7 @@ a:hover{text-decoration:none}
 .brand-mark{position:relative;display:grid;place-items:center;flex:none;width:41px;height:41px;border:2px solid var(--acid);border-radius:10px;transform:rotate(-11deg);font:900 29px/1 var(--display);color:var(--acid)}
 .brand-mark>span{transform:rotate(11deg)}
 .brand-copy{display:flex;flex-direction:column;gap:6px}
+.brand .brand-copy,.brand .brand-title{color:#f6f8ed}.brand .brand-title span,.brand .brand-mark{color:var(--acid)}.brand-title{display:block;white-space:nowrap}
 .brand-copy>small{color:#90a697;font:700 9px/1 "DM Sans",sans-serif;letter-spacing:.27em;white-space:nowrap}
 .brand span{color:var(--acid)}
 .header-right{display:flex;gap:20px;align-items:center}
