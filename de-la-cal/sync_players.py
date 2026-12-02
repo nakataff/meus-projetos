@@ -116,12 +116,22 @@ def parse_stats(payload: dict) -> dict:
         "games": ("appearances", "gamesPlayed", "gamesAppeared", "totalAppearances"),
         "starts": ("starts", "gamesStarted", "startingXI"),
         "minutes": ("minutes", "minutesPlayed", "totalMinutes"),
+        "goals": ("totalGoals", "goals"),
         "assists": ("goalAssists", "assists"),
         "shots": ("totalShots", "shots"),
         "shotsOnTarget": ("shotsOnTarget",),
         "yellowCards": ("yellowCards",),
         "redCards": ("redCards",),
         "saves": ("saves", "totalSaves"),
+        "cleanSheets": ("cleanSheets",),
+        "foulsCommitted": ("foulsCommitted",),
+        "foulsSuffered": ("foulsSuffered",),
+        "offsides": ("offsides",),
+        "tackles": ("tackles", "totalTackles"),
+        "interceptions": ("interceptions",),
+        "totalPasses": ("totalPasses", "passes"),
+        "accuratePasses": ("accuratePasses", "passesCompleted"),
+        "clearances": ("clearances",),
     }
     parsed = {}
     for label, possibilities in fields.items():
@@ -192,8 +202,11 @@ def fetch_player(name, athlete, prior: dict):
         LOGGER.debug("Sem detalhes da ESPN para %s: %s", name, exc)
         # Conserva campos validados no cache anterior, se o endpoint falhar.
         for field in (
-            "games", "starts", "minutes", "assists", "shots",
+            "games", "starts", "minutes", "goals", "assists", "shots",
             "shotsOnTarget", "yellowCards", "redCards", "saves",
+            "cleanSheets", "foulsCommitted", "foulsSuffered", "offsides",
+            "tackles", "interceptions", "totalPasses", "accuratePasses",
+            "clearances",
         ):
             if number(prior.get(field)) is not None:
                 info[field] = prior[field]
@@ -242,6 +255,16 @@ def update():
             for p in club.get("players", [])
             if (athlete := find_athlete(athletes, p["name"])) is not None
         ]
+        # Inclui também goleiros, defensores e jogadores sem gols no arquivo
+        # inicial, desde que a ESPN confirme participação em 2026.
+        existing_ids = {str(a["id"]) for _, a, _ in matched}
+        base_names = {canonical(p["name"]) for p in club.get("players", [])}
+        for athlete in athletes:
+            if str(athlete["id"]) in existing_ids:
+                continue
+            name = athlete["displayName"]
+            matched.append((name, athlete, before.get(canonical(name), {})))
+            existing_ids.add(str(athlete["id"]))
         eligible += len(matched)
         if not matched:
             continue
@@ -253,6 +276,16 @@ def update():
             ]
             for f in as_completed(futures):
                 records.append(f.result())
+        # Não confunde elenco atual com participação no Brasileirão 2026.
+        records = [
+            p for p in records
+            if canonical(p["name"]) in base_names or (number(p.get("games")) or 0) > 0
+        ]
+        known = {canonical(p["name"]) for p in records}
+        for p in before.values():
+            if canonical(p["name"]) not in known:
+                records.append(p)
+                known.add(canonical(p["name"]))
         records.sort(key=lambda p: canonical(p["name"]))
         with_metrics += sum(any(k in p for k in ("games", "assists", "minutes")) for p in records)
         updated[club_name] = {"players": records, "espnTeamId": str(team["id"])}
