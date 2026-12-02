@@ -100,10 +100,7 @@ function playerPool(team,base,extra){
   }else if(p.name)players.push({...p,club:team,origin:"espn"});
  }
  for(const a of roster){
-  let target=matchRoster(a,players);
-  if(!target){
-   target=players.find(p=>canonical(p.name)===canonical(a.displayName));
-  }
+  const target=players.find(p=>[a.displayName,a.shortName,a.fullName].some(name=>name && canonical(name)===canonical(p.name)));
   const meta={
    espnId:String(a.id),position:posLabel(a.position),
    number:a.jersey||null,age:a.age||null,nationality:a.citizenship||null,
