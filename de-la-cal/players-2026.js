@@ -189,13 +189,14 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
  const team=Object.keys(clubs).find(k=>key(k)===teamSlug);
  if(!team||!playerSlug){el("p",area,"players-empty","Jogador não encontrado.");return}
  let players=playerPool(team,clubs[team],null);
- let found=players.find(p=>key(p.name)===playerSlug);
- if(!found){el("p",area,"players-empty","Jogador não encontrado nesta temporada.");return}
+ let found=players.find(p=>key(p.name)===playerSlug)||null;
+ let waiting=true;
  const section=el("section",area,"player-profile");
  function draw(extra){
   players=playerPool(team,clubs[team],extra);
   found=players.find(p=>key(p.name)===playerSlug)||found;
   section.replaceChildren();
+  if(!found){el("p",section,"players-empty",waiting?"Carregando dados do jogador…":"Jogador não encontrado nesta temporada.");return}
   const back=el("a",section,"player-back","← Voltar ao "+team);back.href="#club/bra.1/"+key(team);
   const hero=el("div",section,"player-hero");
   image(hero,found,true);
@@ -259,7 +260,7 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest){
  }
  draw(null);
  (async()=>{
-  const extra=await loadExtras(json);draw(extra);
+  const extra=await loadExtras(json);waiting=false;draw(extra);
   const roster=await loadRoster(team,teamLoader,json);
   if(roster.length){draw(extra)}
   const p=playerPool(team,clubs[team],extra).find(x=>key(x.name)===playerSlug);
