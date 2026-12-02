@@ -158,3 +158,29 @@
   .h2h-line{gap:8px;font-size:10px}
   .club-page-name .crest{width:44px;height:44px}
 }
+
+/* Clubs hub — cards with rank, point tally and last-five form */
+.club-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px}
+.club-directory-search{border:1px solid #ccd9c5!important;border-radius:10px!important;padding:13px 14px!important;background:#fff!important;max-width:100%;width:360px;font-weight:700;color:#263b2b}
+.club-directory-count{font-size:11px;color:#738573;font-weight:900;white-space:nowrap}
+.club-directory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.club-directory-card{display:flex;align-items:center;gap:14px;min-height:112px;background:#fff;border:1px solid #d9e2d6;border-radius:12px;padding:16px;text-decoration:none;box-shadow:0 8px 24px #122b1010;color:#263a2a}
+.club-directory-card:hover{border-color:#90b35c;background:#f6fbe9;transform:translateY(-2px)}
+.club-directory-crest{width:47px;min-width:47px;display:flex;justify-content:center;align-items:center}
+.club-directory-crest .crest{width:43px;height:43px;object-fit:contain;margin:0}
+.club-directory-crest .crest-fallback{--crest-size:43px;margin:0}
+.club-directory-detail{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.club-directory-rank{font-size:9px;font-weight:900;letter-spacing:.09em;color:#788e76}
+.club-directory-name{font:italic 900 22px/1 var(--display);text-transform:uppercase}
+.club-directory-detail .form-token{height:18px;width:18px;font-size:9px;border-radius:4px}
+.club-directory-points{display:flex;flex-direction:column;align-items:center;gap:2px}
+.club-directory-points b{font:italic 900 34px/1 var(--display);color:#3d652b}
+.club-directory-points small{font-size:9px;font-weight:900;color:#839383;letter-spacing:.06em}
+@media(max-width:1050px){.club-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .club-directory-grid{grid-template-columns:1fr;gap:8px}
+ .club-directory-card{min-height:90px;padding:12px}
+ .club-directory-search{width:65%}
+ .club-directory-points b{font-size:30px}
+ .club-directory-name{font-size:23px}
+}
