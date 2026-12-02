@@ -108,3 +108,19 @@
  .player-derived .player-stat{min-height:92px}
  .player-derived .player-stat strong{font-size:28px}
 }
+
+/* Destaques individuais por equipe, calculados do arquivo ESPN da competição */
+.players-team-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 16px}
+.player-team-highlight{display:flex;min-height:97px;flex-direction:column;gap:7px;justify-content:center;
+ padding:15px;border:1px solid #d9e5d2;border-radius:10px;background:#eff7e8;text-decoration:none;color:#244329}
+.player-team-highlight:hover{background:#e5f1d9;border-color:#9cbf74;transform:translateY(-1px)}
+.player-team-highlight small{font-size:9px;font-weight:900;letter-spacing:.09em;color:#5b8357}
+.player-team-highlight strong{font:italic 900 24px/1 var(--display);text-transform:uppercase}
+.player-team-highlight span{font-size:11px;font-weight:800;color:#477539}
+@media(max-width:600px){
+ .players-team-highlights{gap:6px}
+ .player-team-highlight{min-height:92px;padding:10px 8px}
+ .player-team-highlight strong{font-size:18px}
+ .player-team-highlight span{font-size:10px}
+ .player-team-highlight small{font-size:8px}
+}
