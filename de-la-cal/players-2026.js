@@ -162,9 +162,20 @@ function findBySlug(team,slug,players){
 function hasValue(v){return v!==null&&v!==undefined&&v!==""}
 async function loadExtras(json){
  if(cache.extra!==null)return cache.extra;
- try{const x=await json("./player-stats-2026.json");cache.extra=x?.season===2026?x:{teams:{}}}
- catch{cache.extra={teams:{}}}
- return cache.extra;
+ // O JSON estático é a fonte principal. O espelho no GitHub é uma contingência.
+ const sources=[
+  "./player-stats-2026.json",
+  "https://raw.githubusercontent.com/nakataff/meus-projetos/main/de-la-cal/player-stats-2026.json"
+ ];
+ for(const url of sources){
+  try{
+   const x=await json(url);
+   if(x?.season===2026 && Object.keys(x.teams||{}).length>=15){
+    cache.extra=x;return x;
+   }
+  }catch(e){/* tentar outro espelho */}
+ }
+ cache.extra={teams:{}};return cache.extra;
 }
 async function loadRoster(team,teamLoader,json){
  if(cache.club.has(team))return cache.club.get(team);
@@ -193,6 +204,7 @@ function renderTeam(area,team,base,json,teamLoader,crest){
  const position=el("select",controls,"players-filter");
  for(const [id,label] of [["all","Todas posições"],["Goleiro","Goleiros"],["Defensor","Defensores"],["Meio-campista","Meio-campistas"],["Atacante","Atacantes"]])position.add(new Option(label,id));
  const count=el("span",controls,"players-count");
+ const highlights=el("div",panel,"players-team-highlights");
  const list=el("div",panel,"players-list");
  el("p",panel,"players-note","— indica estatística ainda não disponível na fonte. Não significa zero.");
  let current=[];
@@ -221,9 +233,28 @@ function renderTeam(area,team,base,json,teamLoader,crest){
   }
   if(!entries.length)el("p",list,"players-empty","Nenhum jogador encontrado.");
  }
+ function renderHighlights(){
+  highlights.replaceChildren();
+  if(!current.some(p=>p.origin==="espn"))return;
+  const categories=[
+   ["Gols","goals","gols"],
+   ["Assistências","assists","assistências"],
+   ["Partidas","games","jogos"]
+  ];
+  for(const [label,field,suffix] of categories){
+   const selected=[...current].filter(p=>number(p[field])!==null)
+    .sort((a,b)=>number(b[field])-number(a[field]))[0];
+   if(!selected)continue;
+   const card=el("a",highlights,"player-team-highlight");
+   card.href=playerURL(team,selected.name);
+   el("small",card,null,"LÍDER EM "+label.toUpperCase());
+   el("strong",card,null,selected.name);
+   el("span",card,null,selected[field]+" "+suffix+" ↗");
+  }
+ }
  function refresh(extra){
   current=playerPool(team,base,extra);
-  display();
+  display();renderHighlights();
   const saved=extra?.teams?.[team]?.players||[];
   const valid=saved.filter(p=>number(p.games)>0);
   if(valid.length){
@@ -231,7 +262,7 @@ function renderTeam(area,team,base,json,teamLoader,crest){
   }else state.textContent="Cobertura ESPN indisponível · mostrando dados parciais da base";
  }
  search.addEventListener("input",display);sort.addEventListener("change",display);position.addEventListener("change",display);
- refresh(null);
+ const loading=el("p",list,"players-empty","Carregando o banco completo de jogadores...");
  (async()=>{
   const extra=await loadExtras(json);refresh(extra);
   if((extra?.teams?.[team]?.players?.some(p=>number(p.games)>0)))return;
