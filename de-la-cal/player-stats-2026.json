@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-05T18:25:51Z",
+  "updatedAt": "2026-12-06T18:16:45Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -1358,7 +1358,7 @@
           "espnId": "311743",
           "position": "Forward",
           "number": "42",
-          "age": 25,
+          "age": 26,
           "nationality": "Argentina",
           "games": 33.0,
           "starts": 28.0,
@@ -10440,10 +10440,10 @@
         },
         {
           "name": "Renan",
-          "espnId": "315283",
+          "espnId": "318152",
           "position": "Forward",
-          "number": "70",
-          "age": 26,
+          "number": "50",
+          "age": 23,
           "nationality": "Brazil",
           "games": 12.0,
           "starts": 1.0,
@@ -10465,10 +10465,10 @@
         },
         {
           "name": "Renan",
-          "espnId": "318152",
+          "espnId": "315283",
           "position": "Forward",
-          "number": "50",
-          "age": 23,
+          "number": "70",
+          "age": 26,
           "nationality": "Brazil",
           "games": 12.0,
           "starts": 1.0,
@@ -12106,7 +12106,7 @@
           "espnId": "383983",
           "position": "Defender",
           "number": "82",
-          "age": 21,
+          "age": 22,
           "nationality": "Brazil",
           "games": 15.0,
           "starts": 15.0,
