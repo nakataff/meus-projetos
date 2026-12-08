@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-07T23:19:26Z",
+  "updatedAt": "2026-12-08T21:35:37Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -85,7 +85,7 @@
           "espnId": "236283",
           "position": "Defender",
           "number": "91",
-          "age": 34,
+          "age": 35,
           "nationality": "Brazil",
           "games": 27.0,
           "starts": 23.0,
