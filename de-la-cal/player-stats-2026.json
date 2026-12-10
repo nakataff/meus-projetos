@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-08T21:35:37Z",
+  "updatedAt": "2026-12-10T00:23:46Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -9485,7 +9485,7 @@
           "espnId": "338053",
           "position": "Forward",
           "number": "78",
-          "age": 22,
+          "age": 23,
           "nationality": "Brazil",
           "games": 7.0,
           "starts": 1.0,
