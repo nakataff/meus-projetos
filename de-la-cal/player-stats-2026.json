@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-10T00:23:46Z",
+  "updatedAt": "2026-12-11T02:54:55Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -13997,9 +13997,9 @@
         {
           "name": "Brian Aguirre",
           "espnId": "309131",
-          "position": "Forward",
+          "position": "Defender",
           "number": "35",
-          "age": 23,
+          "age": 26,
           "nationality": "Argentina",
           "games": 29.0,
           "starts": 17.0,
@@ -15658,7 +15658,7 @@
           "espnId": "256044",
           "position": "Forward",
           "number": "33",
-          "age": 28,
+          "age": 29,
           "nationality": "Brazil",
           "games": 36.0,
           "starts": 32.0,
