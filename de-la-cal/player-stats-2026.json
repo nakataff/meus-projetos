@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-17T16:03:49Z",
+  "updatedAt": "2026-12-18T15:57:12Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -1558,7 +1558,7 @@
           "espnId": "201622",
           "position": "Goalkeeper",
           "number": "14",
-          "age": 39,
+          "age": 40,
           "nationality": "Brazil",
           "games": 3.0,
           "starts": 3.0,
@@ -2037,7 +2037,7 @@
           "espnId": "196849",
           "position": "Midfielder",
           "number": "88",
-          "age": 36,
+          "age": 37,
           "nationality": "Brazil",
           "games": 23.0,
           "starts": 11.0,
@@ -4676,10 +4676,10 @@
         {
           "name": "Lucas Villalba",
           "espnId": "176810",
-          "position": "Defender",
+          "position": "Forward",
           "number": "25",
-          "age": 32,
-          "nationality": "Argentina",
+          "age": 25,
+          "nationality": "Uruguay",
           "games": 21.0,
           "starts": 16.0,
           "minutes": 1500.0,
