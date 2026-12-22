@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-21T19:28:00Z",
+  "updatedAt": "2026-12-22T17:15:02Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -4701,9 +4701,9 @@
         {
           "name": "Luciano Rodríguez",
           "espnId": "118688",
-          "position": "Defender",
+          "position": "Forward",
           "number": "97",
-          "age": 19,
+          "age": 23,
           "nationality": "Uruguay",
           "games": 7.0,
           "starts": 1.0,
