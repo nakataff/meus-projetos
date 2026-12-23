@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-22T17:15:02Z",
+  "updatedAt": "2026-12-23T16:52:35Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -1936,7 +1936,7 @@
           "espnId": "297056",
           "position": "Midfielder",
           "number": "6",
-          "age": 24,
+          "age": 31,
           "nationality": "Argentina",
           "games": 30.0,
           "starts": 27.0,
@@ -5534,7 +5534,7 @@
           "espnId": "311087",
           "position": "Defender",
           "number": "34",
-          "age": 24,
+          "age": 25,
           "nationality": "Ecuador",
           "games": 17.0,
           "starts": 14.0,
@@ -7469,7 +7469,7 @@
           "espnId": "271473",
           "position": "Midfielder",
           "number": "5",
-          "age": 27,
+          "age": 21,
           "nationality": "Argentina",
           "photo": "https://a.espncdn.com/i/headshots/soccer/players/full/271473.png",
           "games": 15.0,
@@ -11199,7 +11199,7 @@
           "espnId": "253937",
           "position": "Midfielder",
           "number": "16",
-          "age": 26,
+          "age": 27,
           "nationality": "Brazil",
           "games": 37.0,
           "starts": 31.0,
