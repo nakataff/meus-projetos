@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "updatedAt": "2026-12-25T16:52:08Z",
+  "updatedAt": "2026-12-26T15:54:10Z",
   "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
   "teams": {
     "Chapecoense": {
@@ -3041,7 +3041,7 @@
           "espnId": "334243",
           "position": "Defender",
           "number": "44",
-          "age": 24,
+          "age": 25,
           "nationality": "Brazil",
           "games": 14.0,
           "starts": 10.0,
@@ -3317,6 +3317,31 @@
     },
     "São Paulo": {
       "players": [
+        {
+          "name": "André Oliveira",
+          "espnId": "270578",
+          "position": "Midfielder",
+          "number": "17",
+          "age": 31,
+          "nationality": "Brazil",
+          "games": 16.0,
+          "starts": 5.0,
+          "minutes": 467.0,
+          "goals": 0.0,
+          "assists": 0.0,
+          "shots": 8.0,
+          "shotsOnTarget": 5.0,
+          "yellowCards": 5.0,
+          "redCards": 0.0,
+          "saves": 0.0,
+          "foulsCommitted": 13.0,
+          "foulsSuffered": 10.0,
+          "offsides": 0.0,
+          "tackles": 5.0,
+          "interceptions": 1.0,
+          "totalPasses": 112.0,
+          "accuratePasses": 86.0
+        },
         {
           "name": "André Silva",
           "espnId": "270578",
@@ -10440,10 +10465,10 @@
         },
         {
           "name": "Renan",
-          "espnId": "315283",
+          "espnId": "318152",
           "position": "Forward",
-          "number": "70",
-          "age": 26,
+          "number": "50",
+          "age": 23,
           "nationality": "Brazil",
           "games": 12.0,
           "starts": 1.0,
@@ -10465,10 +10490,10 @@
         },
         {
           "name": "Renan",
-          "espnId": "318152",
+          "espnId": "315283",
           "position": "Forward",
-          "number": "50",
-          "age": 23,
+          "number": "70",
+          "age": 26,
           "nationality": "Brazil",
           "games": 12.0,
           "starts": 1.0,
