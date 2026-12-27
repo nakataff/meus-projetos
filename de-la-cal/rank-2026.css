@@ -1,0 +1,19 @@
+/* DE LA CAL · Posição "#1" e páginas das outras ligas */
+.rk{display:none;align-items:center;justify-content:center;min-width:32px;height:22px;padding:0 7px;margin-left:8px;border-radius:7px;background:var(--raised);border:1px solid var(--line);color:var(--muted);font:700 12px/1 var(--display);letter-spacing:0;vertical-align:middle;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rank-on .rk{display:inline-flex}
+.player-stat .rk{color:var(--muted)}
+.rk-top,.player-stat .rk-top{color:var(--accent);border-color:#2f7548}
+.rk-first,.player-stat .rk-first{background:#35b566;border-color:#35b566;color:#06150c}
+.rk-toggle{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:14px 0}
+.rk-toggle small{font-size:13px;color:var(--muted)}
+#view .rk-toggle button{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:0 15px 0 12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700}
+.rk-switch{position:relative;width:34px;height:20px;border-radius:20px;background:#2c3d34;transition:background .2s ease}
+.rk-switch:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#dbe6df;transition:transform .2s ease}
+.rk-toggle [aria-checked=true] .rk-switch{background:#35b566}
+.rk-toggle [aria-checked=true] .rk-switch:after{transform:translateX(14px)}
+.rk-row{grid-template-columns:minmax(0,1fr) 58px 92px 42px}
+.rk-row .rk{margin:0;justify-self:end}
+.wd-date .club-recent-match{grid-template-columns:44px 24px minmax(0,1fr) auto}
+@media(max-width:600px){.rk-row{grid-template-columns:minmax(0,1fr) 54px 48px 40px}}
+@media(prefers-reduced-motion:reduce){.rk-switch,.rk-switch:after{transition:none}}
+#view .wd-squad{margin-top:28px}

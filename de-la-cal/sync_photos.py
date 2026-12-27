@@ -138,7 +138,8 @@ def optional(source, players):
 
 def main(limit):
     teams = json.loads(STATS.read_text(encoding="utf-8"))["teams"]
-    players = {p["espnId"]: (p, club) for club, row in teams.items() for p in row["players"] if p.get("games")}
+    players = {p["espnId"]: (p, club) for club, row in teams.items() for p in row["players"]
+               if p.get("games") and not p.get("shared")}
     try:
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):

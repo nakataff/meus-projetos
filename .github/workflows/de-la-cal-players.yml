@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'de-la-cal/sync_players.py'
+      - 'de-la-cal/sync_world.py'
       - '.github/workflows/de-la-cal-players.yml'
 permissions:
   contents: write
@@ -15,18 +16,22 @@ concurrency:
 jobs:
   jogadores:
     runs-on: ubuntu-latest
-    timeout-minutes: 17
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Buscar dados ESPN dos jogadores
         run: python de-la-cal/sync_players.py
+      - name: Buscar clubes e jogadores das outras ligas
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python de-la-cal/sync_world.py
       - name: Buscar fotos gratuitas que ainda faltam
         continue-on-error: true
         timeout-minutes: 10
         run: python de-la-cal/sync_photos.py 60
       - name: Salvar jogadores atualizados
         run: |
-          git add de-la-cal/player-stats-2026.json de-la-cal/player-games-2026.json de-la-cal/player-photos-2026.json
+          git add de-la-cal/ligas de-la-cal/player-stats-2026.json de-la-cal/player-games-2026.json de-la-cal/player-photos-2026.json
           git diff --cached --quiet && exit 0
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com

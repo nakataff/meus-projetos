@@ -250,7 +250,7 @@ function render(parent,summary,{linkFor,model}={}){
 /* Liga o código do atleta à ficha dele no site. */
 function linker(stats,playerURL){
  const map=new Map();
- for(const [club,row] of Object.entries(stats?.teams||{}))for(const p of row.players)if(Number(p.games)>0)map.set(String(p.espnId),playerURL(club,p.name));
+ for(const [club,row] of Object.entries(stats?.teams||{}))for(const p of row.players)if(Number(p.games)>0&&!p.shared)map.set(String(p.espnId),playerURL(club,p.name));
  return id=>map.get(id)||null;
 }
 scope.DLCMatch={render,linker,events,teamStats,lines,shotXg,shots};
