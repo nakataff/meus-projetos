@@ -1,60 +1,95 @@
-/* DE LA CAL · Rankings completos de jogadores (Série A 2026) */
-.league-players{
-  background:var(--surface);border:1px solid var(--line);border-radius:16px;
-  padding:clamp(17px,2.8vw,31px);box-shadow:none}
-.league-players-head h3{font:800 clamp(1.94rem,3.5vw,2.88rem)/.96 var(--display);text-transform:none;margin:6px 0 11px}
-.league-players-description{font-weight:700;font-size:12px;color:var(--muted);margin:0 0 20px}
-.league-players-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
-.league-players-leader{display:flex;flex-direction:column;justify-content:center;min-height:107px;gap:7px;text-decoration:none;
-  border-radius:12px;padding:16px;background:var(--tint);color:var(--ink);border:1px solid var(--line)}
-.league-players-leader:hover{background:var(--tint);transform:translateY(-1px)}
-.league-players-leader small{text-transform:none;letter-spacing:0;color:var(--accent);font-size:12px;font-weight:700}
-.league-players-leader strong{font:800 18px/1 var(--display)}
-.league-players-leader span{font-size:12px;color:var(--ink)}
-.league-players-controls{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:9px;padding:13px;background:var(--raised);border:1px solid var(--line);border-radius:10px}
-.league-players-controls select,.league-players-controls input{width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font-size:12px;font-weight:800}
-.league-players-hint{color:var(--muted);font-size:12px;font-weight:600;margin:14px 0}
-.league-players-results{border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.league-player-row{display:grid;grid-template-columns:34px 42px minmax(0,1fr) 60px 126px 13px;gap:12px;align-items:center;min-height:69px;
-  padding:9px 16px;background:var(--surface);border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.league-player-row:hover{background:var(--raised)}
-.league-player-row:last-child{border-bottom:0}
-.league-player-rank{font:800 18px/1 var(--display);color:var(--muted)}
-.league-player-photo{display:grid;place-items:center;height:42px;width:42px;background:var(--raised);border-radius:8px;overflow:hidden}
-.league-player-photo img{height:100%;width:100%;object-fit:cover;object-position:top}
-.league-avatar{font:800 17px var(--display);color:var(--accent)}
-.league-player-who{display:flex;flex-direction:column;min-width:0;gap:3px}
-.league-player-who strong{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.league-player-who small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.league-player-stat{font:800 19px/1 var(--display);color:var(--accent);text-align:right}
-.league-player-data{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;text-align:center}
-.league-player-data small{color:var(--muted);font-size:12px;font-weight:700}
-.league-player-arrow{color:var(--accent);font-size:15px;font-weight:700}
-.league-players-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:17px}
-.league-players-count{color:var(--muted);font-size:12px;font-weight:800}
-.league-players-more{border-radius:8px;background:var(--tint);border:1px solid var(--line);color:var(--accent);padding:11px 17px;font-size:12px;font-weight:700}
-.league-players-more:hover{background:#2c4c29}
-@media(max-width:850px){
- .league-players-summary{grid-template-columns:1fr 1fr}
- .league-players-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- .league-player-row{grid-template-columns:28px 37px minmax(0,1fr) 50px 83px 10px;gap:7px;padding:9px 11px}
- .league-player-photo{width:37px;height:37px}
- .league-player-data{gap:3px}
-}
-@media(max-width:520px){
- .league-players{padding:16px 10px}
- .league-players-summary{grid-template-columns:1fr 1fr;gap:7px}
- .league-players-leader{padding:12px;min-height:101px}
- .league-players-leader strong{font-size:21px}
- .league-players-leader span{font-size:12px}
- .league-players-controls{padding:8px;gap:6px}
- .league-players-controls select,.league-players-controls input{font-size:12px;padding:9px 8px}
- .league-player-row{grid-template-columns:23px 34px minmax(0,1fr) 37px 10px;gap:6px;min-height:58px;padding:9px 7px}
- .league-player-photo{height:34px;width:34px}
- .league-player-rank{font-size:18px}
- .league-player-who strong{font-size:12px}
- .league-player-who small{font-size:12px}
- .league-player-stat{font-size:23px}
- .league-player-data{display:none}
- .league-player-arrow{font-size:12px}
+/* DE LA CAL · Artilharia, jogadores e clubes */
+.pl-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px}
+.pl-tabs::-webkit-scrollbar{display:none}
+.pl-tabs button{flex:none;min-height:42px;padding:0 15px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+.pl-tabs button:hover{color:var(--ink)}
+.pl-tabs button[aria-pressed=true]{background:var(--tint);border-color:#2f7548;color:var(--accent)}
+.pl-tabs button:focus-visible{outline-offset:-3px}
+.pl-photo{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#1b2b22}
+.pl-photo>img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center top}
+.pl-letter:before{content:attr(data-letter);font-size:17px;font-weight:800;color:var(--accent)}
+.pl-crest{position:absolute;right:-5px;bottom:-4px;display:grid}
+.pl-crest .crest,.pl-crest .crest-fallback{margin:0;object-fit:contain}
+.pl-photo-big{width:92px;height:92px}
+.pl-photo-big.pl-letter:before{font-size:34px}
+.pl-place{color:var(--muted);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pl-who{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.pl-who strong{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-who small{font-size:13px;color:var(--muted)}
+.pl-value{font-size:20px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.pl-bar{display:block;height:6px;border-radius:6px;background:#1b2921;overflow:hidden}
+.pl-bar i{display:block;height:100%;border-radius:6px;background:#35b566}
+/* Pódio */
+.pl-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.pl-step{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:center;text-decoration:none}
+.pl-step:hover,.pl-row:hover,.cl-card:hover{background:#16231c}
+.pl-step-1{background:var(--tint);border-color:#2f7548}
+.pl-step>.pl-place{position:absolute;left:16px;top:13px;font-size:16px}
+.pl-step-1>.pl-place{color:var(--accent)}
+.pl-step-text{display:flex;flex-direction:column;gap:3px;flex:1}
+.pl-step-text strong{font-size:18px;line-height:1.2}
+.pl-step-text small,.pl-step-value small{font-size:13px;color:var(--muted);line-height:1.4}
+.pl-step-value{display:flex;align-items:baseline;gap:7px}
+.pl-step-value b{font-size:36px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.pl-step-1 b{color:var(--accent)}
+/* Lista com barras */
+.pl-list{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pl-row{display:grid;grid-template-columns:36px 44px minmax(0,1.1fr) minmax(0,1fr) 62px;align-items:center;gap:14px;min-height:66px;padding:9px 18px;border-bottom:1px solid #1b2921;text-decoration:none}
+.pl-row:last-child{border:0}
+.pl-row-found{grid-template-columns:44px minmax(0,1fr) auto}
+.pl-sum{font-size:13px;color:var(--muted)}
+.pl-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:12px;font-size:13px}
+.pl-more{min-height:44px;padding:0 18px;background:var(--surface);border-color:var(--line);font-size:13px;font-weight:700}
+.pl-more:hover{background:#1a2a21}
+.pl-empty{padding:18px;margin:0;color:var(--muted)}
+#view .pl-note{font-size:13px;color:var(--muted);margin:0 0 14px}
+.pl-found:not(:empty){margin-top:14px}
+/* Líderes por estatística */
+#view .pl-search{width:100%;max-width:460px;min-height:46px;padding:0 15px;background:var(--surface);border:1px solid var(--line);font-size:15px}
+.pl-group{margin:26px 0}
+#view .pl-group h3,#view .pl-title{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px}
+.pl-leaders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pl-leader{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px;min-width:0}
+.pl-leader-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pl-leader h4{margin:0;font-size:14px;font-weight:700;color:var(--muted)}
+.pl-leader-head a{flex:none;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+.pl-leader-head a:hover,.pl-back:hover{text-decoration:underline}
+.pl-mini{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:13px;padding:9px 0;border-top:1px solid #1b2921;text-decoration:none}
+.pl-mini-first{border:0;grid-template-columns:60px minmax(0,1fr) auto}
+.pl-mini-first .pl-photo{width:60px;height:60px}
+.pl-mini-first strong{font-size:17px;font-weight:800}
+.pl-mini-first .pl-value{font-size:30px;color:var(--accent);letter-spacing:-.03em}
+.pl-mini:hover strong{color:var(--accent)}
+.pl-back{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:700;color:var(--accent);text-decoration:none}
+.pl-filters{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}
+#view .pl-filters select{min-height:44px;background:var(--surface);border-color:var(--line);font-size:14px;font-weight:600}
+/* Clubes */
+.cl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cl-card{display:grid;grid-template-columns:30px 46px minmax(0,1fr) auto;align-items:center;gap:12px 14px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-decoration:none}
+.cl-top{box-shadow:inset 3px 0 #35b566}.cl-down{box-shadow:inset 3px 0 #d9544f}
+.cl-crest{display:grid;place-items:center}
+.cl-crest .crest,.cl-crest .crest-fallback{margin:0;object-fit:contain}
+.cl-who{display:flex;flex-direction:column;min-width:0}
+.cl-who strong{font-size:17px;font-weight:700;line-height:1.3}
+.cl-who small{font-size:13px;color:var(--muted)}
+.cl-right{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.cl-right b{font-size:19px;font-weight:800;line-height:1.1;white-space:nowrap}
+.cl-card>.pl-bar{grid-column:1/-1}
+@media(max-width:900px){.pl-leaders{grid-template-columns:minmax(0,1fr)}.cl-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .pl-podium{grid-template-columns:minmax(0,1fr);gap:9px}
+ .pl-step{display:grid;grid-template-columns:26px 64px minmax(0,1fr) auto;gap:12px;padding:13px;text-align:left}
+ .pl-step>.pl-place{position:static}
+ .pl-step .pl-photo{width:64px;height:64px}
+ .pl-step-text strong{font-size:16px}
+ .pl-step-value{flex-direction:column;align-items:flex-end;gap:2px}
+ .pl-step-value b{font-size:28px}
+ .pl-row{grid-template-columns:28px 44px minmax(0,1fr) auto;gap:4px 12px;padding:10px 13px}
+ .pl-row .pl-bar{grid-column:3/-1;grid-row:2}
+ .pl-row-found{grid-template-columns:44px minmax(0,1fr) auto}
+ .pl-filters select{flex:1 1 140px;min-width:0}
+ .cl-card{grid-template-columns:26px 44px minmax(0,1fr) auto;padding:14px 13px;gap:10px 11px}
+ .cl-who strong{font-size:16px}
+ .cl-right .form-token{width:19px;height:20px;border-radius:5px}
+ .cl-right .form-list{gap:3px}
 }

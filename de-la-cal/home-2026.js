@@ -23,11 +23,23 @@ function outcome(game){
 }
 const FLIP={V:"D",E:"E",D:"V"},WORD={V:"Venceu",E:"Empatou",D:"Perdeu"};
 
+/* Onde assistir no Brasil, por competição (consultado em 27/12/2026). Nenhuma fonte gratuita
+ * informa o canal jogo a jogo, então o texto só promete o que vale para a competição inteira.
+ * `card` aparece em cada jogo que ainda não acabou; `info`, no topo do calendário. */
+const TV={
+ "bra.1":{card:"Premiere, Globo, Record, CazéTV ou Prime Video",info:"A maior parte dos jogos passa no Premiere. Globo, sportv, Record, CazéTV e Prime Video dividem os demais."},
+ "bra.2":{card:"ESPN, Disney+, sportv ou Premiere",info:"ESPN e Disney+ ficam com a maior parte dos jogos. Globo, sportv, Premiere, RedeTV!, GOAT, XSports e SportyNet passam jogos selecionados."},
+ "conmebol.libertadores":{card:"Globo, ESPN, Disney+, sportv ou Paramount+",info:"Globo na TV aberta. ESPN, Disney+, sportv e Paramount+ na TV paga e no streaming, a partir de 2027."},
+ "uefa.champions":{card:"HBO Max",info:"HBO Max passa todos os jogos. TNT e Space passam jogos selecionados, e o SBT costuma passar um por rodada na TV aberta."},
+ "eng.1":{card:"Disney+",info:"Disney+ passa todos os jogos. ESPN passa jogos selecionados, e a CazéTV passa um por rodada de graça no YouTube."},
+ "esp.1":{card:"CazéTV ou SportyNet",info:"CazéTV passa oito jogos por rodada e a SportyNet passa dois, de graça no YouTube."},
+ "ita.1":{card:"Disney+",info:"Disney+ passa todos os jogos. ESPN, CazéTV e SportyNet passam jogos selecionados."}
+};
 /* Linha do arquivo do Brasileirão: [rodada, casa, fora, gols, gols, "dd/mm/aaaa hh:mm", id]. */
 function fromArchive(row,href){
  const [,home,away,h,a,date]=row,m=/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)/.exec(date||"");
  return {home:{name:home,score:h},away:{name:away,score:a},state:h===null?"pre":"post",
-  date:m?new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:00-03:00`):null,href};
+  date:m?new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:00-03:00`):null,href,tv:TV["bra.1"].card};
 }
 function fromEspn(event,href){
  const c=event.competitions?.[0];if(!c)return null;
@@ -65,6 +77,7 @@ function card(parent,game,crest){
   if(mine)E("small",label,null,WORD[mine]+(team.pens!==null&&team.pens!==undefined?" nos pênaltis ("+team.pens+")":""));
   if(team.score!==null&&team.score!==undefined)E("b",row,"sc-score",team.score);
  }
+ if(game.tv&&(game.state==="pre"||game.state==="in")){const tv=E("span",node,"sc-tv");E("small",tv,null,"Onde assistir");E("b",tv,null,game.tv)}
  return node;
 }
 function grid(parent,games,crest){
@@ -134,5 +147,5 @@ async function renderWorld(box,leagues,load,isCurrent){
  list("Sem jogos nestes dias:",found.filter(x=>x.games&&!x.games.length));
  list("Sem resposta da fonte agora:",found.filter(x=>!x.games));
 }
-scope.DLCHome={outcome,fromArchive,fromEspn,currentRound,pick,card,grid,renderHero,renderRound,renderWorld};
+scope.DLCHome={TV,outcome,fromArchive,fromEspn,currentRound,pick,card,grid,renderHero,renderRound,renderWorld};
 })(typeof window==="undefined"?globalThis:window);
