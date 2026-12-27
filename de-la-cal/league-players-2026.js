@@ -26,7 +26,20 @@ const defs=[
  ["saves","Defesas dos goleiros","saves"],
  ["tackles","Desarmes","tackles"],
  ["interceptions","Interceptações","interceptions"],
- ["totalPasses","Passes tentados","totalPasses"]
+ ["totalPasses","Passes tentados","totalPasses"],
+ ["accuratePasses","Passes certos","accuratePasses"],
+ ["keyPasses","Passes para finalização","keyPasses"],
+ ["bigChancesCreated","Grandes chances criadas","bigChancesCreated"],
+ ["accurateCrosses","Cruzamentos certos","accurateCrosses"],
+ ["touches","Toques na bola","touches"],
+ ["touchesInBox","Toques na área rival","touchesInBox"],
+ ["progressiveCarries","Conduções progressivas","progressiveCarries"],
+ ["duelsWon","Duelos ganhos","duelsWon"],
+ ["recoveries","Recuperações de bola","recoveries"],
+ ["clearances","Cortes","clearances"],
+ ["foulsSuffered","Faltas sofridas","foulsSuffered"],
+ ["yellowCards","Cartões amarelos","yellowCards"],
+ ["bigChanceSaves","Defesas em grandes chances","bigChanceSaves"]
 ];
 const measure=(p,m)=>m==="involvements"?sum(p):p[m];
 const sortBy=(data,metric)=>[...data].sort((a,b)=>{
