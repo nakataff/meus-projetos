@@ -1,4 +1,4 @@
-/* DE LA CAL · Artilharia, jogadores e clubes do Brasileirão 2026.
+/* DE LA CAL · Artilharia, jogadores e clubes de cada liga (Brasileirão por padrão).
  * Lê só os arquivos do próprio site, sem API externa por visitante.
  */
 (function(scope){
@@ -10,16 +10,19 @@ const POSITIONS=[["Goleiro","Goleiros",/goalkeeper|goleiro/],["Defensor","Defens
 const position=p=>POSITIONS.find(x=>x[2].test(String(p||"").toLowerCase()))?.[0]||"Sem posição";
 const num=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
 const add=(a,b)=>num(a)===null||num(b)===null?null:a+b;
-const MIN_MINUTES=900;
+/* Liga em exibição. As outras chegam prontas de world-2026.js, com os mesmos campos. */
+const BRAZIL={code:"bra.1",minMinutes:900,zones:[4,4],data:json=>json("./player-stats-2026.json"),
+ player:p=>scope.DLCPlayers.playerURL(p.club,p.name),club:t=>"#club/bra.1/"+normalize(t.name),when:g=>"Rodada "+g.round};
+let league=BRAZIL;
 /* A ESPN às vezes junta dois atletas de mesmo nome: acima de 38 jogos, o total não é de uma pessoa só. */
 const ROUNDS=38,played=p=>num(p.games)===null?[]:[p.games+(p.games===1?" jogo":" jogos")];
-const per90=(v,p)=>num(v)===null||!(p.minutes>=MIN_MINUTES)?null:v/p.minutes*90;
+const per90=(v,p)=>num(v)===null||!(p.minutes>=league.minMinutes)?null:v/p.minutes*90;
 const field=(id,label,unit,extra)=>({id,label,unit,get:p=>num(p[id]),...extra});
 const keeper={only:p=>position(p.position)==="Goleiro"};
 /* Grupos da página de jogadores; `more` só aparece no ranking completo. */
 const GROUPS=[
  {title:"Ataque",main:[field("goals","Gols","gols"),field("xg","xG (gols esperados)","xG",{digits:1}),field("shotsOnTarget","Finalizações no gol","no gol")],
-  more:[{id:"involvements",label:"Participações em gol",unit:"participações",get:p=>add(p.goals,p.assists)},{id:"goals90",label:"Gols por 90 minutos",unit:"por 90 min",digits:2,get:p=>per90(p.goals,p),note:"Só entra quem jogou pelo menos "+MIN_MINUTES+" minutos."},field("shots","Finalizações","finalizações"),field("touchesInBox","Toques na área rival","toques")]},
+  more:[{id:"involvements",label:"Participações em gol",unit:"participações",get:p=>add(p.goals,p.assists)},{id:"goals90",label:"Gols por 90 minutos",unit:"por 90 min",digits:2,get:p=>per90(p.goals,p),note:()=>"Só entra quem jogou pelo menos "+league.minMinutes+" minutos."},field("shots","Finalizações","finalizações"),field("touchesInBox","Toques na área rival","toques")]},
  {title:"Criação",main:[field("assists","Assistências","assistências"),field("keyPasses","Passes para finalização","passes"),field("bigChancesCreated","Grandes chances criadas","chances")],
   more:[field("xa","xA (assistências esperadas)","xA",{digits:1}),field("accurateCrosses","Cruzamentos certos","cruzamentos")]},
  {title:"Com a bola",main:[field("accuratePasses","Passes certos","passes"),field("progressiveCarries","Conduções progressivas","conduções"),field("foulsSuffered","Faltas sofridas","faltas")],
@@ -40,8 +43,8 @@ function rank(records,metric){
  rows.forEach((r,i)=>{if(!i||show(metric,r.v)!==show(metric,rows[i-1].v))place=i+1;r.place=place});
  return rows;
 }
-async function load(json){
- const data=await scope.DLCPlayers.withPhotos(json,await json("./player-stats-2026.json"));
+async function load(json,from){
+ const data=await scope.DLCPlayers.withPhotos(json,await from.data(json));
  const records=Object.entries(data?.teams||{}).flatMap(([club,info])=>(info.players||[])
   .filter(p=>p.name&&p.espnId&&Number(p.games)>0).map(p=>({...p,club,...(p.games>ROUNDS?{games:null,minutes:null}:{})})));
  if(!records.length)throw Error("Sem jogadores");
@@ -55,7 +58,7 @@ function photo(parent,p,crest,cls=""){
  crest(E("span",box,"pl-crest"),p.club,cls==="pl-photo-big"?30:20);
  return box;
 }
-const href=p=>scope.DLCPlayers.playerURL(p.club,p.name);
+const href=p=>league.player(p);
 function row(parent,r,metric,top,crest,context){
  const node=E("a",parent,"pl-row");node.href=href(r.p);
  E("span",node,"pl-place",r.place+"º");photo(node,r.p,crest);
@@ -98,13 +101,14 @@ function scorerLine(metric){
   return parts.join(" · ");
  };
 }
-async function renderScorers(area,json,crest){
- const records=await load(json);
+async function renderScorers(area,json,crest,from=BRAZIL){
+ const records=await load(json,from);if(!area.isConnected)return;
+ league=from;
  const holder=E("div",null,"pl-scorers");
  function draw(id){
   const metric=METRICS.get(id),list=rank(records,metric),line=scorerLine(metric);
   holder.replaceChildren();
-  if(metric.note)E("p",holder,"pl-note",metric.note);
+  if(metric.note)E("p",holder,"pl-note",metric.note());
   const podium=E("div",holder,"pl-podium");
   list.slice(0,3).forEach((r,i)=>{
    const card=E("a",podium,"pl-step pl-step-"+(i+1));card.href=href(r.p);
@@ -141,7 +145,7 @@ function overview(area,records,crest){
   for(const metric of group.main){
    const list=rank(records,metric),card=E("div",grid,"pl-leader");
    const head=E("div",card,"pl-leader-head");E("h4",head,null,metric.label);
-   const all=E("a",head,null,"Ver todos");all.href="#players/bra.1/"+metric.id;all.setAttribute("aria-label","Ver ranking de "+metric.label);
+   const all=E("a",head,null,"Ver todos");all.href="#players/"+league.code+"/"+metric.id;all.setAttribute("aria-label","Ver ranking de "+metric.label);
    list.slice(0,3).forEach((r,i)=>{
     const node=E("a",card,"pl-mini"+(i?"":" pl-mini-first"));node.href=href(r.p);
     photo(node,r.p,crest);
@@ -152,19 +156,20 @@ function overview(area,records,crest){
  }
 }
 function ranking(area,records,crest,metric){
- E("a",area,"pl-back","← Todas as estatísticas").href="#players/bra.1/";
+ E("a",area,"pl-back","← Todas as estatísticas").href="#players/"+league.code+"/";
  const bar=E("div",area,"pl-filters"),pick=(label,fill)=>{const s=E("select",bar);s.setAttribute("aria-label",label);fill(s);return s};
  const metrics=pick("Estatística",s=>{for(const g of GROUPS){const o=E("optgroup",s);o.label=g.title;for(const m of [...g.main,...g.more])o.append(new Option(m.label,m.id,false,m.id===metric.id))}});
- metrics.onchange=()=>{location.hash="#players/bra.1/"+metrics.value};
+ metrics.onchange=()=>{location.hash="#players/"+league.code+"/"+metrics.value};
  const club=pick("Clube",s=>{s.add(new Option("Todos os clubes",""));for(const c of [...new Set(records.map(p=>p.club))].sort((a,b)=>a.localeCompare(b,"pt-BR")))s.add(new Option(c,c))});
  const pos=pick("Posição",s=>{s.add(new Option("Todas as posições",""));for(const [id,label] of POSITIONS)s.add(new Option(label,id))});
- E("h3",area,"pl-title",metric.label);if(metric.note)E("p",area,"pl-note",metric.note);
+ E("h3",area,"pl-title",metric.label);if(metric.note)E("p",area,"pl-note",metric.note());
  const holder=E("div",area);
  const draw=()=>{holder.replaceChildren();rows(holder,rank(records.filter(p=>(!club.value||p.club===club.value)&&(!pos.value||position(p.position)===pos.value)),metric),metric,crest,basic)};
  club.onchange=pos.onchange=draw;draw();
 }
-async function render(area,json,crest,id=""){
- const records=await load(json),metric=METRICS.get(id);
+async function render(area,json,crest,id="",from=BRAZIL){
+ const records=await load(json,from),metric=METRICS.get(id);if(!area.isConnected)return;
+ league=from;
  if(metric)ranking(area,records,crest,metric);else overview(area,records,crest);
  E("p",area,"pl-note","Números da ESPN. xG e xA são calculados pelo DE LA CAL a partir de cada chute.");
 }
@@ -178,28 +183,48 @@ const ORDERS=[
  ["home","Em casa",t=>rate(t.home),t=>t.home.points+" pts",t=>t.home.wins+"V "+t.home.draws+"E "+t.home.losses+"D em casa"],
  ["away","Fora de casa",t=>rate(t.away),t=>t.away.points+" pts",t=>t.away.wins+"V "+t.away.draws+"E "+t.away.losses+"D fora"]
 ];
-function renderClubs(area,matches,standings,crest){
- const teams=scope.DLCStats.summary(matches,standings).filter(t=>t.position);
+/* Copa com grupos não tem uma classificação só: a primeira ordem vira a de pontos. */
+const GROUPED=["position","Mais pontos",t=>t.points,t=>t.points+" pts",t=>[t.group,t.wins+"V "+t.draws+"E "+t.losses+"D"].filter(Boolean).join(" · ")];
+function renderClubs(area,matches,standings,crest,from=BRAZIL){
+ league=from;
+ const orders=from.groups?[GROUPED,...ORDERS.slice(1)]:ORDERS,[up,down]=from.zones;
+ const teams=scope.DLCStats.summary(matches,standings).filter(t=>from.groups?t.games:t.position).map(t=>({...t,group:from.groups?.[t.name]}));
  const grid=E("div",null,"cl-grid");
  function draw(id){
-  const [,,score,value,detail]=ORDERS.find(o=>o[0]===id);
-  const list=[...teams].sort((a,b)=>score(b)-score(a)||a.position-b.position);
+  const [,,score,value,detail]=orders.find(o=>o[0]===id);
+  const list=[...teams].sort((a,b)=>score(b)-score(a)||(a.position??99)-(b.position??99));
   const all=list.map(score),max=Math.max(...all),min=Math.min(...all);
   grid.replaceChildren();let place=0;
   list.forEach((t,i)=>{
    if(!i||score(t)!==score(list[i-1]))place=i+1;
-   const zone=id!=="position"?"":t.position<=4?" cl-top":t.position>teams.length-4?" cl-down":"";
-   const card=E("a",grid,"cl-card"+zone);card.href="#club/bra.1/"+normalize(t.name);
+   const zone=id!=="position"?"":t.position<=up?" cl-top":t.position>teams.length-down?" cl-down":"";
+   const card=E("a",grid,"cl-card"+zone);card.href=from.club(t);
    E("span",card,"pl-place",place+"º");crest(E("span",card,"cl-crest"),t.name,44);
    const who=E("span",card,"cl-who");E("strong",who,null,t.name);E("small",who,null,detail(t));
    const right=E("span",card,"cl-right");E("b",right,null,value(t));
    const form=E("span",right,"form-list");
-   for(const g of t.lastFive){const f=E("span",form,"form-token form-"+g.result,g.result);f.title="Rodada "+g.round+" · "+g.opponent+" · "+g.gf+" × "+g.ga}
+   for(const g of t.lastFive){const f=E("span",form,"form-token form-"+g.result,g.result);f.title=from.when(g)+" · "+g.opponent+" · "+g.gf+" × "+g.ga}
    const bar=E("span",card,"pl-bar");E("i",bar).style.width=(max===min?100:8+92*(score(t)-min)/(max-min))+"%";
   });
  }
- tabs(area,"Ordenar clubes",ORDERS.map(o=>[o[0],o[1]]),"position",draw);
+ tabs(area,"Ordenar clubes",orders.map(o=>[o[0],o[1]]),"position",draw);
  area.append(grid);draw("position");
 }
-scope.DLCLeaguePlayers={render,renderScorers,renderClubs,rank,METRICS};
+/* Elenco de um clube, por posição e do que mais jogou ao que menos jogou. */
+async function renderSquad(area,json,crest,club,from){
+ const records=(await load(json,from)).filter(p=>p.club===club);if(!area.isConnected||!records.length)return;
+ league=from;
+ for(const [id,label] of [...POSITIONS,["Sem posição","Outros"]]){
+  const list=records.filter(p=>position(p.position)===id).sort((a,b)=>(b.minutes??0)-(a.minutes??0));if(!list.length)continue;
+  const part=E("section",area,"pl-group");E("h3",part,null,label);
+  const box=E("div",part,"pl-list");
+  for(const p of list){
+   const node=E("a",box,"pl-row pl-row-found");node.href=href(p);photo(node,p,crest);
+   const who=E("span",node,"pl-who");E("strong",who,null,p.name);
+   E("small",who,null,[...played(p),...(p.minutes?[p.minutes.toLocaleString("pt-BR")+" min"]:[])].join(" · "));
+   E("small",node,"pl-sum",id==="Goleiro"?(p.saves??0)+" defesas":(p.goals??0)+" G · "+(p.assists??0)+" A");
+  }
+ }
+}
+scope.DLCLeaguePlayers={render,renderScorers,renderClubs,renderSquad,rank,METRICS};
 })(typeof window==="undefined"?globalThis:window);

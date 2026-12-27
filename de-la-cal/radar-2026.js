@@ -26,10 +26,10 @@ function teamAnchor(parent,name,crest){
   if(typeof crest==='function')crest(link,name,26);
   return link;
 }
-function statCell(parent,label,value,sub){
+function statCell(parent,label,value,sub,place){
   const item=E('div',parent,'club-stat');
   E('span',item,'club-stat-label',label);
-  E('strong',item,'club-stat-value',value);
+  scope.DLCRank?.badge(E('strong',item,'club-stat-value',value),place,label);
   if(sub)E('small',item,'club-stat-sub',sub);
   return item;
 }
@@ -130,19 +130,24 @@ function sideLine(parent,label,data){
   E('p',card,'venue-record',data.wins+'V · '+data.draws+'E · '+data.losses+'D');
   E('p',card,'venue-goals',data.goalsFor+' marcados · '+data.goalsAgainst+' sofridos');
 }
-function renderClub(area,name,matches,standings,crest){
-  const stats=scope.DLCStats.summary(matches,standings).find(t=>t.name===name);
+const BRAZIL={when:g=>'R'+g.round,
+  match:(name,g)=>'#match/bra.1/br-'+slug(g.isHome?name:g.opponent)+'-'+slug(g.isHome?g.opponent:name),
+  source:'Fonte: placares registrados do Brasileirão 2026. Não inclui partidas futuras.'};
+function renderClub(area,name,matches,standings,crest,from=BRAZIL){
+  const all=scope.DLCStats.summary(matches,standings),stats=all.find(t=>t.name===name);
+  const place=(get,low)=>scope.DLCRank?.place(scope.DLCRank.eligible(all),stats,get,low);
   if(!stats||stats.games===0)return;
   const sectionBox=section(area,'RAIO-X DO CLUBE','Temporada em números','club-insight');
+  scope.DLCRank?.toggle(sectionBox,'Compara com os outros clubes da competição');
   const top=E('div',sectionBox,'club-stats-grid');
   statCell(top,'Partidas',stats.games);
-  statCell(top,'Aproveitamento',fmt(stats.successRate,0)+'%',stats.points+' pontos pelos placares');
-  statCell(top,'Vitórias',stats.wins,stats.draws+' empates · '+stats.losses+' derrotas');
-  statCell(top,'Gols marcados',stats.goalsFor,fmt(stats.goalsPerGame,2)+' por jogo');
-  statCell(top,'Gols sofridos',stats.goalsAgainst,fmt(stats.concededPerGame,2)+' por jogo');
-  statCell(top,'Saldo de gols',(stats.goalDifference>0?'+':'')+stats.goalDifference);
-  statCell(top,'Jogos sem sofrer',stats.cleanSheets,pct(stats.cleanSheets,stats.games)+'% dos jogos');
-  statCell(top,'Jogos com 3+ gols',stats.over25,pct(stats.over25,stats.games)+'% dos jogos');
+  statCell(top,'Aproveitamento',fmt(stats.successRate,0)+'%',stats.points+' pontos pelos placares',place(t=>t.successRate));
+  statCell(top,'Vitórias',stats.wins,stats.draws+' empates · '+stats.losses+' derrotas',place(t=>t.wins));
+  statCell(top,'Gols marcados',stats.goalsFor,fmt(stats.goalsPerGame,2)+' por jogo',place(t=>t.goalsFor));
+  statCell(top,'Gols sofridos',stats.goalsAgainst,fmt(stats.concededPerGame,2)+' por jogo',place(t=>t.concededPerGame,true));
+  statCell(top,'Saldo de gols',(stats.goalDifference>0?'+':'')+stats.goalDifference,null,place(t=>t.goalDifference));
+  statCell(top,'Jogos sem sofrer',stats.cleanSheets,pct(stats.cleanSheets,stats.games)+'% dos jogos',place(t=>t.cleanSheets));
+  statCell(top,'Jogos com 3+ gols',stats.over25,pct(stats.over25,stats.games)+'% dos jogos',place(t=>t.over25));
   const bottom=E('div',sectionBox,'club-detail-bottom');
   const formBox=E('div',bottom,'club-lastfive');
   E('h4',formBox,null,'Últimos cinco jogos');
@@ -150,8 +155,8 @@ function renderClub(area,name,matches,standings,crest){
   const matchesBox=E('div',formBox,'club-form-matches');
   for(const game of [...stats.lastFive].reverse()){
     const line=E('a',matchesBox,'club-recent-match');
-    line.href='#match/bra.1/br-'+slug(game.isHome?name:game.opponent)+'-'+slug(game.isHome?game.opponent:name);
-    E('span',line,'club-recent-round','R'+game.round);
+    line.href=from.match(name,game);
+    E('span',line,'club-recent-round',from.when(game));
     E('span',line,'club-recent-result form-'+game.result,game.result);
     E('span',line,'club-recent-opponent',(game.isHome?'vs ':'@ ')+game.opponent);
     E('b',line,'club-recent-score',game.gf+' : '+game.ga);
@@ -159,7 +164,7 @@ function renderClub(area,name,matches,standings,crest){
   const venues=E('div',bottom,'venue-grid');
   sideLine(venues,'MANDANTE',stats.home);
   sideLine(venues,'VISITANTE',stats.away);
-  E('small',sectionBox,'insight-source','Fonte: placares registrados do Brasileirão 2026. Não inclui partidas futuras.');
+  E('small',sectionBox,'insight-source',from.source);
 }
 function comparisonRow(parent,label,a,b,unit,format){
   const row=E('div',parent,'compare-row');

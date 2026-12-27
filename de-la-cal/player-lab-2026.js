@@ -10,6 +10,7 @@ const E=(tag,parent,cls,content)=>{
  if(content!==undefined&&content!==null)node.textContent=String(content);
  if(parent)parent.append(node);return node;
 };
+const floor=data=>data?.minMinutes||MIN_MINUTES;
 const n=v=>typeof v==="number"&&Number.isFinite(v)?v:null;
 const c=(label,key,low=false)=>({label,low,total:p=>n(p[key])});
 // Lances raros ou ambíguos: mostram o número, mas não entram na comparação.
@@ -67,7 +68,7 @@ function peers(data,player){
  const role=roleOf(player);if(!role)return [];
  return everyone(data).filter(p=>{
   const other=roleOf(p);
-  return n(p.minutes)>=MIN_MINUTES&&(role==="Defensor"?DEFENDERS.includes(other):other===role);
+  return n(p.minutes)>=floor(data)&&(role==="Defensor"?DEFENDERS.includes(other):other===role);
  });
 }
 // Valor usado na comparação: taxas como estão, contagens por 90 minutos.
@@ -76,14 +77,21 @@ function per90(metric,p){
  if(v===null||metric.rate||metric.mean)return v;
  return n(p.minutes)>0?v*90/p.minutes:null;
 }
-function percentile(metric,player,pool){
- if(metric.rare||!(n(player.minutes)>=MIN_MINUTES))return null;
+function percentile(metric,player,pool,least=MIN_MINUTES){
+ if(metric.rare||!(n(player.minutes)>=least))return null;
  const own=per90(metric,player);if(own===null||(own===0&&!metric.low&&!metric.signed))return null;
  const others=pool.filter(p=>p.espnId!==player.espnId).map(p=>per90(metric,p)).filter(v=>v!==null);
  if(others.length<8)return null;
  // Empates contam meio ponto, para um zero comum a todos não parecer mau resultado.
  const better=others.filter(v=>metric.low?v>own:v<own).length,ties=others.filter(v=>v===own).length;
  return Math.round((better+ties/2)/others.length*100);
+}
+/* Colocação na liga: total entre todos; por 90 minutos e taxas, só entre quem jogou o mínimo. */
+function leaguePlace(metric,player,data,mode){
+ const Rank=scope.DLCRank;if(!Rank||metric.low||metric.rare)return null;
+ const total=mode==="total"&&!metric.rate&&!metric.mean,list=everyone(data).filter(p=>total||n(p.minutes)>=floor(data));
+ const found=Rank.place(list,player,p=>total?metric.total(p):per90(metric,p));
+ return found&&found.place<=50&&(metric.signed||found.value>0)?found:null;
 }
 function groupsFor(player){
  const role=roleOf(player);
@@ -92,7 +100,7 @@ function groupsFor(player){
 function analyse(data,player){
  const pool=peers(data,player);
  return groupsFor(player).map(g=>({...g,rows:g.rows.map(m=>({
-  metric:m,label:m.label,total:m.total(player),p90:per90(m,player),pct:percentile(m,player,pool)
+  metric:m,label:m.label,total:m.total(player),p90:per90(m,player),pct:percentile(m,player,pool,floor(data))
  })).filter(r=>r.total!==null)})).filter(g=>g.rows.length);
 }
 const show=(row,mode)=>{
@@ -107,7 +115,7 @@ const level=pct=>pct>=75?"high":pct>=40?"mid":"low";
 
 function renderTable(parent,player,data){
  const pool=peers(data,player),groups=analyse(data,player),plural=PLURAL[roleOf(player)]||"jogadores";
- const enough=n(player.minutes)>=MIN_MINUTES&&pool.length>8;
+ const least=floor(data),enough=n(player.minutes)>=least&&pool.length>8;
  const best=groups.filter(g=>g.id!=="cards").flatMap(g=>g.rows).filter(r=>r.pct>=80&&r.total>0&&!r.metric.low)
   .sort((a,b)=>b.pct-a.pct).slice(0,4);
  if(best.length){
@@ -121,10 +129,11 @@ function renderTable(parent,player,data){
  const box=E("section",parent,"lab"),head=E("div",box,"lab-head"),copy=E("div",head);
  E("h3",copy,null,"Todos os números");
  E("p",copy,null,enough
-  ?"A barra compara, por 90 minutos, com os "+plural+" que jogaram pelo menos "+MIN_MINUTES+" minutos na Série A. Em faltas, cartões e gols sofridos, menos é melhor."
-  :"Jogou menos de "+MIN_MINUTES+" minutos, por isso ainda não entra na comparação com a posição.");
+  ?"A barra compara, por 90 minutos, com os "+plural+" que jogaram pelo menos "+least+" minutos na "+(data.leagueName||"Série A")+". Em faltas, cartões e gols sofridos, menos é melhor."
+  :"Jogou menos de "+least+" minutos, por isso ainda não entra na comparação com a posição.");
  if(n(player.xg)!==null)E("p",copy,null,"xG é a chance de cada finalização virar gol, somada. O DE LA CAL calcula com a posição e o tipo de cada chute, por isso pode diferir um pouco de outros sites.");
  const toggle=E("div",head,"lab-toggle");toggle.setAttribute("role","group");toggle.setAttribute("aria-label","Como mostrar os números");
+ scope.DLCRank?.toggle(box,"Compara com todos os jogadores da competição, até o 50º");
  const grid=E("div",box,"lab-groups"),buttons=[];
  function draw(mode){
   for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
@@ -133,7 +142,7 @@ function renderTable(parent,player,data){
    const card=E("div",grid,"lab-group");E("h4",card,null,g.title);
    for(const r of g.rows){
     const line=E("div",card,"lab-row");
-    E("span",line,"lab-label",r.label);E("b",line,"lab-value",show(r,mode));
+    scope.DLCRank?.badge(E("span",line,"lab-label",r.label),leaguePlace(r.metric,player,data,mode),r.label);E("b",line,"lab-value",show(r,mode));
     if(!enough)continue;
     const track=E("div",line,"lab-track");
     if(r.pct===null){track.classList.add("lab-track-empty");E("small",line,"lab-pct","—");continue}
@@ -147,25 +156,27 @@ function renderTable(parent,player,data){
  }
  draw("total");
 }
-function gameLog(file,pid,matches){
+function gameLog(file,pid,matches,team=null){
  const at=Object.fromEntries((file?.columns||[]).map((k,i)=>[k,i]));
  const byId=new Map((matches||[]).filter(m=>m[6]).map(m=>[m[6],m]));
- return (file?.players?.[pid]||[]).map(row=>{
+ return (file?.players?.[pid]||[]).filter(row=>!team||row[at.team]===team).map(row=>{
   const m=byId.get(row[at.event]);if(!m)return null;
   const home=row[at.home]===1,get=k=>row[at[k]]??null;
   return {round:m[0],date:m[5],opponent:home?m[2]:m[1],club:home?m[1]:m[2],home,gf:home?m[3]:m[4],ga:home?m[4]:m[3],
-   homeName:m[1],awayName:m[2],starter:row[at.starter]===1,minutes:get("minutes"),goals:get("totalGoals"),assists:get("goalAssists"),
+   homeName:m[1],awayName:m[2],event:m[6],starter:row[at.starter]===1,minutes:get("minutes"),goals:get("totalGoals"),assists:get("goalAssists"),
    shots:get("totalShots"),xg:get("xg"),onTarget:get("shotsOnTarget"),yellow:get("yellowCards"),red:get("redCards"),saves:get("saves")};
  }).filter(Boolean).reverse();
 }
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
-function renderGames(parent,player,file,matches,crest){
- const games=gameLog(file,String(player.espnId),matches);if(!games.length)return;
+const BRAZIL={first:["Rod.",g=>g.round],match:g=>"#match/bra.1/br-"+slug(g.homeName)+"-"+slug(g.awayName)};
+/* `team` separa dois atletas que dividem o mesmo código na ESPN. */
+function renderGames(parent,player,file,matches,crest,team=null,from=BRAZIL){
+ const games=gameLog(file,String(player.espnId),matches,player.shared?team:null);if(!games.length)return;
  const keeper=roleOf(player)==="Goleiro";
  const box=E("section",parent,"lab-games");E("h3",box,null,"Jogo a jogo");
  const wrap=E("div",box,"lab-games-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Jogo a jogo de "+player.name);
  const table=E("table",wrap),head=E("tr",E("thead",table));
- const cols=[["Rod.",g=>g.round],["Adversário",null],["Placar",null],["Min.",g=>g.minutes===null?"—":g.minutes+"'"],
+ const cols=[from.first,["Adversário",null],["Placar",null],["Min.",g=>g.minutes===null?"—":g.minutes+"'"],
   ...(keeper?[["Defesas",g=>g.saves]]:[["Gols",g=>g.goals],["Assist.",g=>g.assists],["Finaliz.",g=>g.shots],["xG",g=>g.xg===null?"—":g.xg.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})],["No gol",g=>g.onTarget]]),
   ["Cartões",null]];
  for(const [label] of cols)E("th",head,null,label);
@@ -177,7 +188,7 @@ function renderGames(parent,player,file,matches,crest){
    for(const [label,read] of cols){
     const td=E("td",tr);
     if(label==="Adversário"){
-     const a=E("a",td,"lab-rival",g.opponent);a.href="#match/bra.1/br-"+slug(g.homeName)+"-"+slug(g.awayName);
+     const a=E("a",td,"lab-rival",g.opponent);a.href=from.match(g);
      crest?.(a,g.opponent,22);E("small",td,null,(g.home?"em casa":"fora")+(g.starter?"":" · saiu do banco"));
     }else if(label==="Placar"){
      E("b",td,"lab-result lab-"+(g.gf>g.ga?"win":g.gf<g.ga?"loss":"draw"),g.gf+" × "+g.ga);

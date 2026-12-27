@@ -27,7 +27,7 @@
     const games=(matches||[]).filter(valid).map((g,i)=>({g,i}))
       .sort((a,b)=>Number(a.g[0])-Number(b.g[0])||a.i-b.i);
     for(const {g} of games){
-      const [round,home,away,h,a,date]=g;
+      const [round,home,away,h,a,date,event]=g;
       for(const [name,opponent,isHome,gf,ga] of [[home,away,true,h,a],[away,home,false,a,h]]){
         const team=ensure(name),side=team[isHome?'home':'away'];
         const pts=points(gf,ga),form=result(gf,ga);
@@ -38,7 +38,7 @@
         team.over25+=gf+ga>=3?1:0;
         side.games++;side.points+=pts;side.goalsFor+=gf;side.goalsAgainst+=ga;
         side.wins+=form==='V'?1:0;side.draws+=form==='E'?1:0;side.losses+=form==='D'?1:0;
-        team.recent.push({round,opponent,isHome,gf,ga,points:pts,result:form,date});
+        team.recent.push({round,opponent,isHome,gf,ga,points:pts,result:form,date,event});
       }
     }
     return [...byTeam.values()].map(team=>({

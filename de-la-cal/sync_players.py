@@ -7,6 +7,7 @@ Um campo ausente continua ausente; não substituímos por zero.
 """
 from __future__ import annotations
 
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -217,20 +218,24 @@ def find_athlete(athletes: list[dict], name: str):
     return None
 
 
-def fetch_stats(pid: str, teams: list[str]) -> dict:
-    """Soma as passagens por clubes da Série A: a ficha geral traz só a última."""
-    if len(teams) < 2:
-        return parse_stats(request_json(f"{CORE}/seasons/2026/types/1/athletes/{pid}/statistics", attempts=1))
+def fetch_stats(pid: str, teams: list[str], shared: bool = False, core: str = CORE) -> dict:
+    """Soma as passagens por clubes da liga: a ficha geral traz só a última."""
+    if len(teams) < 2 and not shared:
+        return parse_stats(request_json(f"{core}/seasons/2026/types/1/athletes/{pid}/statistics", attempts=1))
     total = {}
     for team in teams:
-        url = f"{CORE}/seasons/2026/types/1/teams/{team}/athletes/{pid}/statistics"
+        url = f"{core}/seasons/2026/types/1/teams/{team}/athletes/{pid}/statistics"
         for field, value in parse_stats(request_json(url)).items():
             total[field] = total.get(field, 0) + value
     return total
 
 
-def fetch_player(name, athlete, prior: dict, teams: list[str]):
+def fetch_player(name, athlete, prior: dict, teams: list[str], shared: bool = False):
     info = {"name": name, "espnId": str(athlete["id"])}
+    if shared:
+        # A identidade do cadastro é de um dos dois; sem saber qual, fica vazia.
+        info["shared"] = True
+        athlete = {"id": athlete["id"]}
     position = athlete.get("position") or {}
     if isinstance(position, dict):
         if position.get("displayName") not in (None, "Unknown"):
@@ -251,7 +256,7 @@ def fetch_player(name, athlete, prior: dict, teams: list[str]):
     if len(teams) > 1:
         info["clubs"] = len(teams)
     try:
-        info.update(fetch_stats(info["espnId"], teams))
+        info.update(fetch_stats(info["espnId"], teams, shared))
     except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
         LOGGER.debug("Sem detalhes da ESPN para %s: %s", name, exc)
         # 404 é definitivo: a ESPN não tem números desse cadastro (às vezes um
@@ -323,28 +328,31 @@ def read_lineups(summary: dict):
     return rows
 
 
-def update_games() -> dict:
-    """Lê somente os jogos encerrados que ainda não estão no arquivo."""
+def update_games(path: Path = GAMES, finished: list[str] | None = None, site: str = SPORT) -> dict:
+    """Lê somente os jogos encerrados (em ordem de data) que ainda não estão no arquivo."""
     columns = ["event", "home", "starter", "minutes", *GAME_STATS, "position", "team", "xg", "xa"]
     try:
-        data = json.loads(GAMES.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
         data = {}
     if data.get("columns") != columns:
         # Coluna nova: relê a temporada para todos os jogos terem o mesmo formato.
         data = {"season": 2026, "columns": columns, "events": [], "names": {}, "players": {}}
     known = set(data["events"])
-    matches = json.loads(EDITION.read_text(encoding="utf-8"))["matches"]
-    todo = [m[6] for m in matches if len(m) > 6 and m[3] is not None and m[6] not in known]
+    if finished is None:
+        matches = json.loads(EDITION.read_text(encoding="utf-8"))["matches"]
+        finished = [m[6] for m in sorted((m for m in matches if len(m) > 6 and m[3] is not None),
+                                         key=lambda m: (m[5][6:10], m[5][3:5], m[5][:2], m[5][11:]))]
+    todo = [event for event in finished if event not in known]
 
     def load(event):
         try:
-            return event, request_json(f"{SPORT}/summary?event={event}")
+            return event, request_json(f"{site}/summary?event={event}")
         except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
             LOGGER.warning("Escalação indisponível para o jogo %s: %s", event, exc)
             return event, None
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=6) as pool:
         loaded = list(pool.map(load, todo))
     for event, summary in loaded:
         rows = read_lineups(summary) if summary else []
@@ -354,18 +362,35 @@ def update_games() -> dict:
             data["names"][pid] = [name, team]
             data["players"].setdefault(pid, []).append([event, *line])
         data["events"].append(event)
-    order = {m[6]: i for i, m in enumerate(sorted(
-        (m for m in matches if len(m) > 6), key=lambda m: (m[5][6:10], m[5][3:5], m[5][:2], m[5][11:])))}
+    order = {event: i for i, event in enumerate(finished)}
     for rows in data["players"].values():
         rows.sort(key=lambda row: order.get(row[0], 0))
     if loaded:
-        GAMES.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return data
 
 
 def played_for(games: dict, pid) -> list[str]:
     """Clubes (código ESPN) que o atleta defendeu, na ordem dos jogos."""
     return list(dict.fromkeys(row[TEAM] for row in games["players"].get(str(pid), [])))
+
+
+def shared_ids(games: dict) -> set[str]:
+    """Códigos que a ESPN usa para dois atletas: aparecem nos dois times do mesmo jogo."""
+    return {pid for pid, rows in games["players"].items() if len({row[0] for row in rows}) < len(rows)}
+
+
+def lined_up(rows: list) -> str | None:
+    """Posição pelo lugar mais comum na escalação, para quem não tem cadastro confiável."""
+    used = Counter(row[POSITION] for row in rows if row[POSITION])
+    if not used:
+        return None
+    spot = used.most_common(1)[0][0]
+    if spot == "G":
+        return "Goalkeeper"
+    if spot.startswith("CD") or spot in ("LB", "RB", "SW", "D"):
+        return "Defender"
+    return "Forward" if spot in ("F", "LF", "RF", "CF", "CF-L", "CF-R", "RCF", "LCF", "S") else "Midfielder"
 
 
 def role(position: str | None, rows: list) -> str | None:
@@ -380,10 +405,10 @@ def role(position: str | None, rows: list) -> str | None:
     return "Centre-back" if centre > wide else "Full-back"
 
 
-def fetch_bio(pid: str, name: str) -> dict:
+def fetch_bio(pid: str, name: str, core: str = CORE) -> dict:
     """Identidade de quem jogou o campeonato, mas não está mais no elenco."""
     try:
-        bio = request_json(f"{CORE}/seasons/2026/athletes/{pid}", attempts=1)
+        bio = request_json(f"{core}/seasons/2026/athletes/{pid}", attempts=1)
     except (HTTPError, URLError, TimeoutError, ValueError, OSError):
         bio = {}
     return {**bio, "id": pid, "displayName": name}
@@ -436,7 +461,15 @@ def update():
             if str(team["id"]) == team_id:
                 athletes.append(bio)
 
+    # Um código para dois atletas vira uma ficha em cada clube, só com os números de lá.
+    shared = shared_ids(games)
+    for pid in shared:
+        for _, team, athletes in rosters.values():
+            if str(team["id"]) in played_for(games, pid) and all(str(a["id"]) != pid for a in athletes):
+                athletes.append({"id": pid, "displayName": games["names"][pid][0]})
+
     for club_name, (club, team, athletes) in rosters.items():
+        own = str(team["id"])
         before = {
             canonical(p.get("name")): p
             for p in prior.get("teams", {}).get(club_name, {}).get("players", [])
@@ -462,17 +495,22 @@ def update():
         records = []
         with ThreadPoolExecutor(max_workers=5) as pool:
             futures = [
-                pool.submit(fetch_player, name, athlete, previous, played_for(games, athlete["id"]))
+                pool.submit(fetch_player, name, athlete, previous,
+                            [own] if str(athlete["id"]) in shared else played_for(games, athlete["id"]),
+                            str(athlete["id"]) in shared)
                 for name, athlete, previous in matched
             ]
             for f in as_completed(futures):
                 records.append(f.result())
         for p in records:
-            place = role(p.get("position"), games["players"].get(p["espnId"], []))
+            lines = [r for r in games["players"].get(p["espnId"], []) if not p.get("shared") or r[TEAM] == own]
+            if p.get("shared") and lined_up(lines):
+                p["position"] = lined_up(lines)
+            place = role(p.get("position"), lines)
             if place:
                 p["role"] = place
             for field, column in (("xg", XG), ("xa", XA)):
-                values = [r[column] for r in games["players"].get(p["espnId"], []) if r[column] is not None]
+                values = [r[column] for r in lines if r[column] is not None]
                 if values:
                     p[field] = round(sum(values), 2)
         # Não confunde elenco atual com participação no Brasileirão 2026.

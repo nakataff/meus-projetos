@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sync
 import sync_photos
 import sync_players
+import sync_world
 import xg
 
 
@@ -53,6 +54,19 @@ class SyncTest(unittest.TestCase):
             self.assertEqual(xg.shot_xg(case["play"]) is None, case["xg"] is None)
             if case["xg"] is not None:
                 self.assertAlmostEqual(xg.shot_xg(case["play"]), case["xg"])
+
+    def test_same_code_in_both_teams_is_two_people(self):
+        def row(game, team):
+            return [game, *[0] * (sync_players.TEAM - 1), team, None, None]
+        games = {"players": {"1": [row("x", "10"), row("x", "20")], "2": [row("x", "10"), row("y", "20")]}}
+        self.assertEqual(sync_players.shared_ids(games), {"1"})
+
+    def test_playoff_is_out_of_the_league_but_in_the_cup(self):
+        games = [event(c, f"2026-05-0{i}T20:00Z", "STATUS_FULL_TIME") for i, c in enumerate("abc", 1)]
+        for game, slug in zip(games, ("regular", "regular", "playoff")):
+            game["season"] = {"slug": slug}
+        self.assertEqual([r[6] if len(r) > 6 else r[-1] for r in sync_world.read_matches(games, False)], ["a", "b"])
+        self.assertEqual(len(sync_world.read_matches(games, True)), 3)
 
     def test_photo_needs_the_same_person(self):
         player = {"name": "Riquelme", "born": "2006-08-20"}

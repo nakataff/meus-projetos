@@ -176,7 +176,7 @@ function findBySlug(team,slug,players){
  const candidates=players.filter(p=>key(p.name).split("-").includes(slug));
  return candidates.length===1?candidates[0]:null;
 }
-const COUNTRIES={"Brazil":"Brasil","Argentina":"Argentina","Uruguay":"Uruguai","Colombia":"Colômbia","Paraguay":"Paraguai","Ecuador":"Equador","Chile":"Chile","Venezuela":"Venezuela","Peru":"Peru","Bolivia":"Bolívia","Portugal":"Portugal","Spain":"Espanha","Italy":"Itália","Netherlands":"Holanda","France":"França","England":"Inglaterra","Mexico":"México","Costa Rica":"Costa Rica","Angola":"Angola","Denmark":"Dinamarca"};
+const COUNTRIES={"Germany":"Alemanha","Norway":"Noruega","Belgium":"Bélgica","Morocco":"Marrocos","Senegal":"Senegal","Croatia":"Croácia","Austria":"Áustria","Switzerland":"Suíça","Serbia":"Sérvia","Ivory Coast":"Costa do Marfim","Nigeria":"Nigéria","Türkiye":"Turquia","Sweden":"Suécia","Scotland":"Escócia","USA":"Estados Unidos","Greece":"Grécia","Slovakia":"Eslováquia","Czechia":"Tchéquia","Poland":"Polônia","Japan":"Japão","Ukraine":"Ucrânia","Canada":"Canadá","Ghana":"Gana","Cameroon":"Camarões","Slovenia":"Eslovênia","Algeria":"Argélia","Wales":"País de Gales","Georgia":"Geórgia","Hungary":"Hungria","Mali":"Mali","Panama":"Panamá","Albania":"Albânia","Iceland":"Islândia","Kosovo":"Kosovo","Republic of Ireland":"Irlanda","Bosnia and Herzegovina":"Bósnia e Herzegovina","Romania":"Romênia","Guinea-Bissau":"Guiné-Bissau","Dominican Republic":"República Dominicana","Congo DR":"RD Congo","Montenegro":"Montenegro","Australia":"Austrália","Guinea":"Guiné","Jamaica":"Jamaica","Azerbaijan":"Azerbaijão","Gambia":"Gâmbia","Gabon":"Gabão","South Korea":"Coreia do Sul","Russia":"Rússia","Northern Ireland":"Irlanda do Norte","Egypt":"Egito","Armenia":"Armênia","Israel":"Israel","Indonesia":"Indonésia","Cape Verde Islands":"Cabo Verde","Uzbekistan":"Uzbequistão","North Macedonia":"Macedônia do Norte","Zambia":"Zâmbia","Togo":"Togo","Mauritania":"Mauritânia","Bulgaria":"Bulgária","Suriname":"Suriname","Finland":"Finlândia","Guadeloupe":"Guadalupe","Burkina Faso":"Burkina Faso","New Zealand":"Nova Zelândia","Mozambique":"Moçambique","Haiti":"Haiti","South Africa":"África do Sul","Curaçao":"Curaçao","Niger":"Níger","Equatorial Guinea":"Guiné Equatorial","Lithuania":"Lituânia","Kenya":"Quênia","Nicaragua":"Nicarágua","Syria":"Síria","Palestine":"Palestina","Honduras":"Honduras","Libya":"Líbia","Saudi Arabia":"Arábia Saudita","Kazakhstan":"Cazaquistão","Rwanda":"Ruanda","Tunisia":"Tunísia","Brazil":"Brasil","Argentina":"Argentina","Uruguay":"Uruguai","Colombia":"Colômbia","Paraguay":"Paraguai","Ecuador":"Equador","Chile":"Chile","Venezuela":"Venezuela","Peru":"Peru","Bolivia":"Bolívia","Portugal":"Portugal","Spain":"Espanha","Italy":"Itália","Netherlands":"Holanda","France":"França","England":"Inglaterra","Mexico":"México","Costa Rica":"Costa Rica","Angola":"Angola","Denmark":"Dinamarca"};
 function hasValue(v){return v!==null&&v!==undefined&&v!==""}
 async function loadExtras(json){
  if(cache.extra!==null)return cache.extra;
@@ -312,12 +312,16 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest,matches){
   const stats=el("div",section,"player-stats");
   stat(stats,"Partidas",found.games,hasValue(found.starts)?found.starts+" como titular":null);
   stat(stats,"Minutos",number(found.minutes)===null?null:number(found.minutes).toLocaleString("pt-BR"));
-  stat(stats,"Gols",found.goals);
-  stat(stats,"Assistências",found.assists);
+  const placeOf=field=>{
+   const everyone=Object.values(extra?.teams||{}).flatMap(t=>t.players||[]),me=everyone.find(p=>p.espnId===found.espnId&&p.name===found.name&&p.games===found.games);
+   const spot=me&&scope.DLCRank?.place(everyone,me,p=>number(p[field]));return spot&&spot.value>0&&spot.place<=50?spot:null;
+  };
+  scope.DLCRank?.badge(stat(stats,"Gols",found.goals).querySelector("strong"),placeOf("goals"),"Gols");
+  scope.DLCRank?.badge(stat(stats,"Assistências",found.assists).querySelector("strong"),placeOf("assists"),"Assistências");
   if(found.origin==="espn"&&extra?.teams){
    scope.DLCPlayerLab.renderTable(section,found,extra);
    const slot=el("div",section);
-   json("./player-games-2026.json").then(file=>scope.DLCPlayerLab.renderGames(slot,found,file,matches,crest))
+   json("./player-games-2026.json").then(file=>scope.DLCPlayerLab.renderGames(slot,found,file,matches,crest,extra.teams[team]?.espnTeamId))
     .catch(()=>el("p",slot,"players-empty","O jogo a jogo não carregou agora."));
   }
   const provenance=el("div",section,"player-provenance");
@@ -366,5 +370,5 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest,matches){
   }catch(e){/* valores locais continuam disponíveis */}
  })();
 }
-scope.DLCPlayers={withPhotos,sized,renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL,searchableName};
+scope.DLCPlayers={withPhotos,sized,image,stat,country:name=>COUNTRIES[name]||name,renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL,searchableName};
 })(window);
