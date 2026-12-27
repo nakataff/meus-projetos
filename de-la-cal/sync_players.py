@@ -18,6 +18,8 @@ import re
 import time
 import unicodedata
 
+from xg import shot_xg
+
 ROOT = Path(__file__).resolve().parent
 CLUBS = ROOT / "clubes-2026.json"
 OUTPUT = ROOT / "player-stats-2026.json"
@@ -96,6 +98,9 @@ FIELDS = {
 }
 GAME_STATS = ("totalGoals", "goalAssists", "totalShots", "shotsOnTarget",
               "foulsCommitted", "foulsSuffered", "yellowCards", "redCards", "saves")
+
+
+POSITION, TEAM, XG, XA = range(4 + len(GAME_STATS), 8 + len(GAME_STATS))
 
 
 def slug(value: str) -> str:
@@ -236,6 +241,8 @@ def fetch_player(name, athlete, prior: dict, teams: list[str]):
         info["number"] = str(athlete["jersey"])
     if athlete.get("age"):
         info["age"] = athlete["age"]
+    if athlete.get("dateOfBirth"):
+        info["born"] = athlete["dateOfBirth"][:10]
     if athlete.get("citizenship"):
         info["nationality"] = athlete["citizenship"]
     if (athlete.get("headshot") or {}).get("href"):
@@ -264,6 +271,23 @@ def clock_minute(play) -> int:
     return int(found.group()) if found else 0
 
 
+def expected_goals(summary: dict) -> dict:
+    """Soma xG e xA de cada atleta no jogo, por (clube, nome) da narração."""
+    totals = {}
+    for item in summary.get("commentary") or []:
+        play = item.get("play") or {}
+        value = shot_xg(play)
+        people = [p["athlete"]["displayName"] for p in play.get("participants") or [] if p.get("athlete")]
+        if value is None or not people:
+            continue
+        team = (play.get("team") or {}).get("displayName")
+        totals.setdefault((team, people[0]), [0, 0])[0] += value
+        # Em pênalti defendido, o segundo nome não é de quem deu o passe.
+        if len(people) > 1 and not play["type"]["type"].startswith("penalty"):
+            totals.setdefault((team, people[1]), [0, 0])[1] += value
+    return totals
+
+
 def read_lineups(summary: dict):
     """Participação de cada atleta em um jogo: (id, nome, clube ESPN, linha)."""
     left, entered = {}, {}
@@ -274,6 +298,7 @@ def read_lineups(summary: dict):
             entered[ids[0]] = left[ids[1]] = clock_minute(play)
         elif kind == "red-card" and ids:
             left[ids[0]] = clock_minute(play)
+    chances = expected_goals(summary)
     rows = []
     for side in summary.get("rosters") or []:
         for item in side.get("roster") or []:
@@ -285,22 +310,29 @@ def read_lineups(summary: dict):
             # Sem o minuto da troca não dá para saber o tempo jogado: fica vazio.
             known = (starter or pid in entered) and (not item.get("subbedOut") or pid in left)
             minutes = max(left.get(pid, 90) - (0 if starter else entered[pid]), 1) if known else None
+            xg = chances.get((side["team"].get("displayName"), item["athlete"]["displayName"]), [0, 0])
+            if not chances:
+                xg = [None, None]
             rows.append((pid, item["athlete"]["displayName"], str(side["team"]["id"]), [
                 int(side.get("homeAway") == "home"), int(starter), minutes,
                 *(None if stats.get(k) is None else int(stats[k]) for k in GAME_STATS),
                 (item.get("position") or {}).get("abbreviation") if starter else None,
                 str(side["team"]["id"]),
+                *(None if v is None else round(v, 3) for v in xg),
             ]))
     return rows
 
 
 def update_games() -> dict:
     """Lê somente os jogos encerrados que ainda não estão no arquivo."""
+    columns = ["event", "home", "starter", "minutes", *GAME_STATS, "position", "team", "xg", "xa"]
     try:
         data = json.loads(GAMES.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
-        data = {"season": 2026, "columns": ["event", "home", "starter", "minutes", *GAME_STATS, "position", "team"],
-                "events": [], "names": {}, "players": {}}
+        data = {}
+    if data.get("columns") != columns:
+        # Coluna nova: relê a temporada para todos os jogos terem o mesmo formato.
+        data = {"season": 2026, "columns": columns, "events": [], "names": {}, "players": {}}
     known = set(data["events"])
     matches = json.loads(EDITION.read_text(encoding="utf-8"))["matches"]
     todo = [m[6] for m in matches if len(m) > 6 and m[3] is not None and m[6] not in known]
@@ -333,14 +365,14 @@ def update_games() -> dict:
 
 def played_for(games: dict, pid) -> list[str]:
     """Clubes (código ESPN) que o atleta defendeu, na ordem dos jogos."""
-    return list(dict.fromkeys(row[-1] for row in games["players"].get(str(pid), [])))
+    return list(dict.fromkeys(row[TEAM] for row in games["players"].get(str(pid), [])))
 
 
 def role(position: str | None, rows: list) -> str | None:
     """Separa zagueiros de laterais pelo lugar em que foram escalados."""
     if position != "Defender":
         return position
-    used = [row[-2] or "" for row in rows]
+    used = [row[POSITION] or "" for row in rows]
     centre = sum(p.startswith("CD") or p == "SW" for p in used)
     wide = sum(p in ("LB", "RB", "LM", "RM") for p in used)
     if centre == wide:
@@ -439,6 +471,10 @@ def update():
             place = role(p.get("position"), games["players"].get(p["espnId"], []))
             if place:
                 p["role"] = place
+            for field, column in (("xg", XG), ("xa", XA)):
+                values = [r[column] for r in games["players"].get(p["espnId"], []) if r[column] is not None]
+                if values:
+                    p[field] = round(sum(values), 2)
         # Não confunde elenco atual com participação no Brasileirão 2026.
         records = [
             p for p in records

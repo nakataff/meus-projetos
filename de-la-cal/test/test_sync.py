@@ -1,10 +1,13 @@
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sync
+import sync_photos
 import sync_players
+import xg
 
 
 def event(code, date, state, score=("1", "0")):
@@ -43,6 +46,23 @@ class SyncTest(unittest.TestCase):
                 athlete("in", starter=False, subbedIn=True), athlete("bench", starter=False)]}]}
         minutes = {pid: line[2] for pid, _, _, line in sync_players.read_lineups(summary)}
         self.assertEqual(minutes, {"full": 90, "out": 60, "in": 30})
+
+    def test_xg_matches_the_shared_cases(self):
+        cases = json.loads((Path(__file__).parent / "xg-cases.json").read_text())
+        for case in cases:
+            self.assertEqual(xg.shot_xg(case["play"]) is None, case["xg"] is None)
+            if case["xg"] is not None:
+                self.assertAlmostEqual(xg.shot_xg(case["play"]), case["xg"])
+
+    def test_photo_needs_the_same_person(self):
+        player = {"name": "Riquelme", "born": "2006-08-20"}
+        found = {"strSport": "Soccer", "strPlayer": "Rodrigo Riquelme", "strTeam": "Palmeiras", "dateBorn": "2000-04-02"}
+        self.assertFalse(sync_photos.accept(player, "Palmeiras", found))
+        self.assertTrue(sync_photos.accept(player, "Palmeiras", {**found, "dateBorn": "2006-08-21"}))
+        self.assertFalse(sync_photos.accept({"name": "Riquelme"}, "Palmeiras", found))
+        wrong_date = {"strSport": "Soccer", "strPlayer": "Matheus Pereira", "strTeam": "Cruzeiro", "dateBorn": "1996-05-05"}
+        self.assertTrue(sync_photos.accept({"name": "Matheus Pereira", "born": "1998-02-25"}, "Cruzeiro", wrong_date))
+        self.assertFalse(sync_photos.accept({"name": "Matheus Pereira", "born": "1998-02-25"}, "Santos", wrong_date))
 
 
 if __name__ == "__main__":

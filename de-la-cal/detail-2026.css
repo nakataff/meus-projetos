@@ -98,3 +98,20 @@
  .mx-event-body strong{font-size:13px}
  .mx-pitch{min-height:420px}
 }
+.mx-xg{display:flex;justify-content:space-between;gap:16px;margin-bottom:12px}
+.mx-xg>div{display:flex;flex-direction:column;gap:3px}
+.mx-xg>div+div{text-align:right}
+.mx-xg span{font-size:14px;font-weight:800;color:#1d3222}
+.mx-xg b{font:italic 900 30px/1 var(--display);color:#1e4c18}
+.mx-xg small{font-size:12px;color:#55685a}
+.mx-map{background:#1c4a30;border-radius:13px;padding:10px}
+.mx-map svg{display:block;width:100%;height:auto;overflow:visible}
+.mx-shot{cursor:pointer;stroke:#10281b;stroke-width:.2;fill-opacity:.9;outline:none}
+.mx-shot-home{fill:#f3f9ee}.mx-shot-away{fill:#7cc4e8}.mx-shot-goal{fill:#c7f35b}
+.mx-shot-on{stroke:#fff;stroke-width:.7}
+.mx-shot-note{font-size:14px;font-weight:700;color:#24402a;margin:12px 0;min-height:21px}
+.mx-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:12px;color:#38503d;margin-bottom:12px}
+.mx-key span{display:flex;align-items:center;gap:7px}
+.mx-key i{width:12px;height:12px;border-radius:50%;border:1px solid #10281b;background:#f3f9ee}
+.mx-key .mx-key-away{background:#7cc4e8}.mx-key .mx-key-goal{background:#c7f35b}
+.photo-credit{font-size:11px;color:var(--muted)}

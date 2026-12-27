@@ -19,6 +19,7 @@ const rate=(label,hit,all)=>({label,rate:true,total:p=>{
  const den=typeof all==="function"?all(p):n(p[all]);
  return n(p[hit])!==null&&den>=MIN_ATTEMPTS?p[hit]/den*100:null;
 }});
+const dec=(metric,digits=1)=>({...metric,digits});
 const duels=p=>n(p.duelsWon)!==null&&n(p.duelsLost)!==null?p.duelsWon+p.duelsLost:null;
 const GROUPS=[
  {id:"goal",title:"Goleiro",only:"Goleiro",rows:[
@@ -27,12 +28,15 @@ const GROUPS=[
   c("Defesas em grandes chances","bigChanceSaves"),rare("Pênaltis defendidos","penaltiesSaved"),
   c("Cruzamentos agarrados","crossesCaught"),c("Socos na bola","punches")]},
  {id:"attack",title:"Ataque",skip:"Goleiro",rows:[
-  c("Gols","goals"),c("Finalizações","shots"),c("Finalizações no gol","shotsOnTarget"),
+  c("Gols","goals"),dec(c("xG (gols esperados)","xg")),
+  dec({label:"Gols acima do esperado",signed:true,total:p=>n(p.goals)!==null&&n(p.xg)!==null?p.goals-p.xg:null}),
+  dec({label:"xG por finalização",mean:true,total:p=>n(p.xg)!==null&&n(p.shots)>=MIN_ATTEMPTS?p.xg/p.shots:null},2),
+  c("Finalizações","shots"),c("Finalizações no gol","shotsOnTarget"),
   rare("Finalizações bloqueadas","blockedShots"),rate("Finalizações no gol (%)","shotsOnTarget","shots"),rate("Finalizações que viram gol","goals","shots"),
   c("Gols de cabeça","headedGoals"),rare("Gols de pênalti","penaltyGoals"),rare("Bolas na trave","woodwork"),
   c("Grandes chances perdidas","bigChancesMissed",true),c("Toques na área rival","touchesInBox")]},
  {id:"create",title:"Criação e passe",rows:[
-  c("Assistências","assists"),c("Passes para finalização","keyPasses"),c("Grandes chances criadas","bigChancesCreated"),
+  c("Assistências","assists"),dec(c("xA (assistências esperadas)","xa")),c("Passes para finalização","keyPasses"),c("Grandes chances criadas","bigChancesCreated"),
   c("Passes certos","accuratePasses"),rate("Acerto de passe","accuratePasses","totalPasses"),
   c("Bolas longas certas","accurateLongBalls"),rate("Acerto de bola longa","accurateLongBalls","longBalls"),
   c("Cruzamentos certos","accurateCrosses"),rate("Acerto de cruzamento","accurateCrosses","crosses")]},
@@ -69,12 +73,12 @@ function peers(data,player){
 // Valor usado na comparação: taxas como estão, contagens por 90 minutos.
 function per90(metric,p){
  const v=metric.total(p);
- if(v===null||metric.rate)return v;
+ if(v===null||metric.rate||metric.mean)return v;
  return n(p.minutes)>0?v*90/p.minutes:null;
 }
 function percentile(metric,player,pool){
  if(metric.rare||!(n(player.minutes)>=MIN_MINUTES))return null;
- const own=per90(metric,player);if(own===null||(own===0&&!metric.low))return null;
+ const own=per90(metric,player);if(own===null||(own===0&&!metric.low&&!metric.signed))return null;
  const others=pool.filter(p=>p.espnId!==player.espnId).map(p=>per90(metric,p)).filter(v=>v!==null);
  if(others.length<8)return null;
  // Empates contam meio ponto, para um zero comum a todos não parecer mau resultado.
@@ -92,10 +96,12 @@ function analyse(data,player){
  })).filter(r=>r.total!==null)})).filter(g=>g.rows.length);
 }
 const show=(row,mode)=>{
- const v=row.metric.rate||mode==="total"?row.total:row.p90;
+ const {metric}=row,v=metric.rate||metric.mean||mode==="total"?row.total:row.p90;
  if(v===null)return "—";
  if(row.metric.rate)return Math.round(v)+"%";
- return mode==="total"?v.toLocaleString("pt-BR"):v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const sign=metric.signed&&v>0?"+":"";
+ if(metric.digits&&(mode==="total"||metric.mean))return sign+v.toLocaleString("pt-BR",{minimumFractionDigits:metric.digits,maximumFractionDigits:metric.digits});
+ return sign+(mode==="total"?v.toLocaleString("pt-BR"):v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}));
 };
 const level=pct=>pct>=75?"high":pct>=40?"mid":"low";
 
@@ -117,6 +123,7 @@ function renderTable(parent,player,data){
  E("p",copy,null,enough
   ?"A barra compara, por 90 minutos, com os "+plural+" que jogaram pelo menos "+MIN_MINUTES+" minutos na Série A. Em faltas, cartões e gols sofridos, menos é melhor."
   :"Jogou menos de "+MIN_MINUTES+" minutos, por isso ainda não entra na comparação com a posição.");
+ if(n(player.xg)!==null)E("p",copy,null,"xG é a chance de cada finalização virar gol, somada. O DE LA CAL calcula com a posição e o tipo de cada chute, por isso pode diferir um pouco de outros sites.");
  const toggle=E("div",head,"lab-toggle");toggle.setAttribute("role","group");toggle.setAttribute("aria-label","Como mostrar os números");
  const grid=E("div",box,"lab-groups"),buttons=[];
  function draw(mode){
@@ -148,7 +155,7 @@ function gameLog(file,pid,matches){
   const home=row[at.home]===1,get=k=>row[at[k]]??null;
   return {round:m[0],date:m[5],opponent:home?m[2]:m[1],club:home?m[1]:m[2],home,gf:home?m[3]:m[4],ga:home?m[4]:m[3],
    homeName:m[1],awayName:m[2],starter:row[at.starter]===1,minutes:get("minutes"),goals:get("totalGoals"),assists:get("goalAssists"),
-   shots:get("totalShots"),onTarget:get("shotsOnTarget"),yellow:get("yellowCards"),red:get("redCards"),saves:get("saves")};
+   shots:get("totalShots"),xg:get("xg"),onTarget:get("shotsOnTarget"),yellow:get("yellowCards"),red:get("redCards"),saves:get("saves")};
  }).filter(Boolean).reverse();
 }
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
@@ -159,7 +166,7 @@ function renderGames(parent,player,file,matches,crest){
  const wrap=E("div",box,"lab-games-wrap");wrap.tabIndex=0;wrap.setAttribute("role","region");wrap.setAttribute("aria-label","Jogo a jogo de "+player.name);
  const table=E("table",wrap),head=E("tr",E("thead",table));
  const cols=[["Rod.",g=>g.round],["Adversário",null],["Placar",null],["Min.",g=>g.minutes===null?"—":g.minutes+"'"],
-  ...(keeper?[["Defesas",g=>g.saves]]:[["Gols",g=>g.goals],["Assist.",g=>g.assists],["Finaliz.",g=>g.shots],["No gol",g=>g.onTarget]]),
+  ...(keeper?[["Defesas",g=>g.saves]]:[["Gols",g=>g.goals],["Assist.",g=>g.assists],["Finaliz.",g=>g.shots],["xG",g=>g.xg===null?"—":g.xg.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})],["No gol",g=>g.onTarget]]),
   ["Cartões",null]];
  for(const [label] of cols)E("th",head,null,label);
  const body=E("tbody",table);

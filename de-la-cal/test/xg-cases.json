@@ -1,0 +1,62 @@
+[
+ {
+  "play": {
+   "type": {
+    "type": "shot-on-target"
+   },
+   "text": "Attempt saved. Header from the centre of the box, header, Assisted by A with a cross following a corner.",
+   "fieldPositionX": 90,
+   "fieldPositionY": 45
+  },
+  "xg": 0.07390476028169259
+ },
+ {
+  "play": {
+   "type": {
+    "type": "shot-on-target"
+   },
+   "text": "right footed shot to the bottom left corner.",
+   "fieldPositionX": 90,
+   "fieldPositionY": 45
+  },
+  "xg": 0.18154080672171594
+ },
+ {
+  "play": {
+   "type": {
+    "type": "shot-on-target"
+   },
+   "text": "right footed shot to the bottom left corner.",
+   "fieldPositionX": 0.2,
+   "fieldPositionY": 0.45
+  },
+  "xg": 0.18154080672171594
+ },
+ {
+  "play": {
+   "type": {
+    "type": "penalty---saved"
+   }
+  },
+  "xg": 0.793
+ },
+ {
+  "play": {
+   "type": {
+    "type": "foul"
+   }
+  },
+  "xg": null
+ },
+ {
+  "play": {
+   "type": {
+    "type": "goal---free-kick"
+   },
+   "text": "left footed shot",
+   "fieldPositionX": 75,
+   "fieldPositionY": 50
+  },
+  "xg": 0.22826796525650797
+ }
+]

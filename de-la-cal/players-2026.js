@@ -41,9 +41,19 @@ const safePhoto=(url)=>{
  if(typeof url!=="string"||!/^https:\/\//i.test(url))return null;
  return url;
 };
+/* Junta as fotos gratuitas já conferidas (sync_photos.py) às fichas. */
+async function withPhotos(json,data){
+ const file=await json("./player-photos-2026.json").catch(()=>null);
+ if(file)for(const team of Object.values(data?.teams||{}))for(const p of team.players||[]){
+  const found=file.photos?.[p.espnId];if(found){p.photo=found.url;p.photoInfo=found}
+ }
+ return data;
+}
+// A TheSportsDB serve a mesma imagem em tamanhos menores.
+const sized=(url,large)=>url&&url.startsWith("https://r2.thesportsdb.com/")?url+(large?"/medium":"/small"):url;
 function image(parent,player,large=false){
  const wrap=el("div",parent,large?"player-photo player-photo-lg":"player-photo");
- const src=safePhoto(player.photo || (player.espnId?"https://a.espncdn.com/i/headshots/soccer/players/full/"+encodeURIComponent(player.espnId)+".png":null));
+ const src=safePhoto(sized(player.photo,large) || (player.espnId?"https://a.espncdn.com/i/headshots/soccer/players/full/"+encodeURIComponent(player.espnId)+".png":null));
  if(src){const img=el("img",wrap);img.src=src;img.alt="Foto de "+player.name;img.loading="lazy";
   img.onerror=()=>{img.remove();if(!wrap.querySelector(".player-avatar"))el("span",wrap,"player-avatar",player.name?.slice(0,1)||"?")};
  }else el("span",wrap,"player-avatar",player.name?.slice(0,1)||"?");
@@ -179,7 +189,7 @@ async function loadExtras(json){
   try{
    const x=await json(url);
    if(x?.season===2026 && Object.keys(x.teams||{}).length>=15){
-    cache.extra=x;return x;
+    cache.extra=await withPhotos(json,x);return cache.extra;
    }
   }catch(e){/* tentar outro espelho */}
  }
@@ -314,6 +324,10 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest,matches){
   el("p",provenance,null,found.origin==="espn"?"Estatísticas da Série A 2026 obtidas da ESPN, fonte pública não oficial."+(found.clubs>1?" Soma as passagens por "+found.clubs+" clubes da Série A.":""):"Registro parcial de gols de 2026; estatísticas adicionais podem estar indisponíveis.");
   if(extra?.updatedAt)el("p",provenance,null,"Última coleta ESPN: "+new Date(extra.updatedAt).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",timeZone:"America/Sao_Paulo"})+".");
   el("p",provenance,null,"Valores ausentes são exibidos como —, não como zero.");
+  if(found.photoInfo){
+   const credit=el("p",provenance,"photo-credit","Foto: "),link=el("a",credit,null,[found.photoInfo.author,found.photoInfo.license,found.photoInfo.source].filter(Boolean).join(" · "));
+   link.href=found.photoInfo.page;link.target="_blank";link.rel="noopener noreferrer";
+  }
   if(found.espnId){
    const external=el("a",provenance,"player-external","Ver perfil na ESPN ↗");
    external.href="https://www.espn.com.br/futebol/jogador/_/id/"+encodeURIComponent(found.espnId);
@@ -352,5 +366,5 @@ function renderProfile(area,slug,clubs,json,teamLoader,crest,matches){
   }catch(e){/* valores locais continuam disponíveis */}
  })();
 }
-scope.DLCPlayers={renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL,searchableName};
+scope.DLCPlayers={withPhotos,sized,renderTeam,renderProfile,parseStatPayload,flattenRoster,playerPool,canonical,playerURL,searchableName};
 })(window);

@@ -5,7 +5,7 @@
 "use strict";
 const E=(tag,parent,cls,content)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined&&content!==null)node.textContent=String(content);if(parent)parent.append(node);return node};
 const normalize=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
-const value=v=>v===null||v===undefined||v===""?"—":String(v);
+const value=v=>v===null||v===undefined||v===""?"—":typeof v==="number"&&!Number.isInteger(v)?v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}):String(v);
 const position=p=>{
  const s=String(p||"").toLowerCase();
  if(/goalkeeper|goleiro/.test(s))return "Goleiro";
@@ -19,6 +19,8 @@ const defs=[
  ["goals","Gols","goals"],
  ["assists","Assistências","assists"],
  ["involvements","Participações em gol","involvements"],
+ ["xg","xG (gols esperados)","xg"],
+ ["xa","xA (assistências esperadas)","xa"],
  ["games","Partidas","games"],
  ["minutes","Minutos","minutes"],
  ["shots","Finalizações","shots"],
@@ -48,7 +50,7 @@ const sortBy=(data,metric)=>[...data].sort((a,b)=>{
   ||a.name.localeCompare(b.name,"pt-BR");
 });
 function makePhoto(holder,p){
- const src=p.photo|| (p.espnId?"https://a.espncdn.com/i/headshots/soccer/players/full/"+encodeURIComponent(p.espnId)+".png":null);
+ const src=scope.DLCPlayers.sized(p.photo,false)|| (p.espnId?"https://a.espncdn.com/i/headshots/soccer/players/full/"+encodeURIComponent(p.espnId)+".png":null);
  if(!src){E("span",holder,"league-avatar",p.name[0]);return}
  const img=E("img",holder);img.src=src;img.alt="";img.loading="lazy";
  img.onerror=()=>{img.remove();E("span",holder,"league-avatar",p.name[0])};
@@ -67,7 +69,7 @@ async function render(area,json,crest){
  for(const [id,label] of defs)metrics.add(new Option(label,id));
  const positions=E("select",tools,"league-players-select");
  for(const [id,label] of [["all","Todas as posições"],["Goleiro","Goleiros"],["Defensor","Defensores"],["Meio-campista","Meias"],["Atacante","Atacantes"]])positions.add(new Option(label,id));
- const hint=E("p",wrap,"league-players-hint","Nenhum número é estimado. Estatísticas de 2026 fornecidas pela ESPN e salvas em cache.");
+ const hint=E("p",wrap,"league-players-hint","Números de 2026 fornecidos pela ESPN. xG e xA são calculados pelo DE LA CAL a partir de cada chute.");
  const list=E("div",wrap,"league-players-results");
  const foot=E("div",wrap,"league-players-footer");
  let records=[],limit=40;
@@ -97,7 +99,7 @@ async function render(area,json,crest){
   }
  }
  try{
-  const data=await json("./player-stats-2026.json");
+  const data=await scope.DLCPlayers.withPhotos(json,await json("./player-stats-2026.json"));
   const entries=Object.entries(data?.teams||{});
   if(!entries.length)throw Error("Cache sem equipes");
   for(const [club,info] of entries){
