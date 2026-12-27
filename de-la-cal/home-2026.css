@@ -42,6 +42,15 @@ a.sc:hover{background:var(--sc-hover)}
 .sc-D strong{color:var(--sc-soft);font-weight:600}
 .sc-D small{color:var(--sc-loss-text)}
 .sc-D .sc-score{background:var(--sc-loss);color:var(--sc-loss-ink)}
+.sc-tv{display:flex;flex-direction:column;margin-top:auto;padding-top:9px;border-top:1px solid var(--sc-line);line-height:1.35}
+.sc-tv small{font-size:12px;color:var(--sc-soft)}
+.sc-tv b{font-size:13px;font-weight:700}
+.tv-info{display:flex;flex-wrap:wrap;gap:2px 10px;margin:0 0 18px;padding:13px 16px;background:var(--tint);border:1px solid #28613c;border-radius:12px;font-size:14px}
+.tv-info b{color:var(--accent)}
+.view-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:10px 0;font-size:14px;color:var(--muted)}
+.view-head a{color:var(--accent);font-weight:700;text-decoration:none}
+.view-head a:hover{text-decoration:underline}
+#view .panel>small,#view .panel>h2{display:none}
 /* Página principal */
 /* Escudos escuros (Botafogo, Vasco, Santos) precisam de contorno no fundo escuro. */
 .crest,.sc-crest img,.hm-hero-crest img,.team-link img{filter:drop-shadow(0 0 1px #ffffffb0)}
@@ -128,6 +137,7 @@ body .radar-progress-fill{background:#35b566}
  .top nav{order:3;width:100%;margin:6px 0 0;padding-bottom:10px}
 }
 @media(max-width:600px){
+ #view>h2{font-size:34px;margin-bottom:18px}
  .top .brand img{width:50px;height:50px}
  .top select{max-width:165px}
  .top nav button{padding:11px 12px}
