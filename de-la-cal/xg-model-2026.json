@@ -1,0 +1,23 @@
+{
+ "about": "Chance de gol de cada finalização, calculada pelo DE LA CAL. Regressão logística ajustada em 10.487 finalizações do Brasileirão 2026 (posição e tipo do lance na ESPN).",
+ "check": {
+  "shots": 10487,
+  "goals": 901,
+  "crossValidatedXg": 900.9,
+  "auc": 0.798
+ },
+ "penalty": 0.793,
+ "weights": {
+  "intercept": -6.4075,
+  "distance": -0.2019,
+  "logDistance": 2.1979,
+  "angle": 3.0034,
+  "header": -0.3383,
+  "headerDistance": -0.075,
+  "throughBall": 0.7439,
+  "cross": -0.4584,
+  "fastBreak": 1.5868,
+  "directFreeKick": 2.4751,
+  "setPiece": 0.6022
+ }
+}

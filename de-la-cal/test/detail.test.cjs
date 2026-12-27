@@ -33,3 +33,13 @@ test('lances e estatísticas ficam do lado certo',()=>{
  assert.deepEqual(events(s,"1").map(e=>[e.minute,e.home,e.label]),[["90+7'",false,"Gol"]]);
  assert.deepEqual(teamStats(s,"1").map(r=>[r.home,r.away]),[[9,3]]);
 });
+test('xG do navegador é igual ao da coleta',()=>{
+ const model=require('../xg-model-2026.json');
+ for(const {play,xg} of require('./xg-cases.json')){
+  const got=globalThis.DLCMatch.shotXg(play,model);
+  if(xg===null)assert.equal(got,null);else assert.ok(Math.abs(got-xg)<1e-9);
+ }
+});
+test('xG não vira porcentagem nem perde o sinal',()=>{
+ const p=player(5,5,900,{xg:7.5});assert.equal(row(p,"Gols acima do esperado").total,-2.5);
+});
