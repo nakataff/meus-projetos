@@ -1,4 +1,4 @@
-"""Procura fotos gratuitas dos jogadores da Série A 2026.
+"""Procura fotos gratuitas dos jogadores da Série A 2026 e das outras ligas.
 
 Ordem: TheSportsDB (imagens da comunidade), por nome, e Wikimedia (licença
 aberta, com crédito), ligada pelo código ESPN do atleta. A busca grátis devolve
@@ -88,9 +88,13 @@ def wikimedia(players):
     result, names = {}, list(files.items())
     for start in range(0, len(names), 40):
         part = names[start:start + 40]
-        payload = fetch("https://commons.wikimedia.org/w/api.php?" + urlencode({
-            "action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|extmetadata",
-            "iiurlwidth": 330, "titles": "|".join("File:" + f for _, f in part)}))
+        try:
+            payload = fetch("https://commons.wikimedia.org/w/api.php?" + urlencode({
+                "action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|extmetadata",
+                "iiurlwidth": 330, "titles": "|".join("File:" + f for _, f in part)}))
+        except HTTPError as exc:
+            print(f"Wikimedia parou no meio: {exc}")
+            break
         info = {p["title"][5:]: p["imageinfo"][0] for p in payload["query"]["pages"].values() if p.get("imageinfo")}
         for pid, name in part:
             if name not in info:
@@ -136,10 +140,24 @@ def optional(source, players):
         return {}
 
 
+def by_importance(paths):
+    """Jogadores de todas as ligas, um de cada por vez, começando por quem mais participa de gols."""
+    ranked = []
+    for path in paths:
+        teams = json.loads(path.read_text(encoding="utf-8")).get("teams") or {}
+        squad = [(p, club) for club, row in teams.items() for p in row["players"] if p.get("games") and not p.get("shared")]
+        squad.sort(key=lambda item: (-(item[0].get("goals") or 0) - (item[0].get("assists") or 0), -(item[0].get("minutes") or 0)))
+        ranked += [(place, p, club) for place, (p, club) in enumerate(squad)]
+    ranked.sort(key=lambda item: item[0])
+    players = {}
+    for _, p, club in ranked:
+        players.setdefault(p["espnId"], (p, club))
+    return players
+
+
 def main(limit):
-    teams = json.loads(STATS.read_text(encoding="utf-8"))["teams"]
-    players = {p["espnId"]: (p, club) for club, row in teams.items() for p in row["players"]
-               if p.get("games") and not p.get("shared")}
+    leagues = sorted(p for p in (HERE / "ligas").glob("*.json") if not p.name.startswith("jogos-"))
+    players = by_importance([STATS, *leagues])
     try:
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
     except (FileNotFoundError, ValueError):
@@ -153,7 +171,6 @@ def main(limit):
     today = date.today()
     old = (today - timedelta(days=RETRY_DAYS)).isoformat()
     queue = [pid for pid in players if pid not in photos and missing.get(pid, "") < old]
-    queue.sort(key=lambda pid: -(players[pid][0].get("minutes") or 0))
     queue = queue[:limit]
     others = optional(full_names, queue)
     for pid in queue:

@@ -1,5 +1,6 @@
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -67,6 +68,16 @@ class SyncTest(unittest.TestCase):
             game["season"] = {"slug": slug}
         self.assertEqual([r[6] if len(r) > 6 else r[-1] for r in sync_world.read_matches(games, False)], ["a", "b"])
         self.assertEqual(len(sync_world.read_matches(games, True)), 3)
+
+    def test_photo_queue_alternates_leagues_by_goals(self):
+        def league(folder, name, *goals):
+            path = Path(folder) / name
+            people = [{"espnId": f"{name}{g}", "name": "x", "games": 1, "goals": g} for g in goals]
+            path.write_text(json.dumps({"teams": {"A": {"players": people}}}))
+            return path
+        with tempfile.TemporaryDirectory() as folder:
+            queue = sync_photos.by_importance([league(folder, "a", 1, 9), league(folder, "b", 5, 3)])
+        self.assertEqual(list(queue), ["a9", "b5", "a1", "b3"])
 
     def test_photo_needs_the_same_person(self):
         player = {"name": "Riquelme", "born": "2006-08-20"}
