@@ -69,7 +69,7 @@ async function render(area,json,crest){
  for(const [id,label] of defs)metrics.add(new Option(label,id));
  const positions=E("select",tools,"league-players-select");
  for(const [id,label] of [["all","Todas as posições"],["Goleiro","Goleiros"],["Defensor","Defensores"],["Meio-campista","Meias"],["Atacante","Atacantes"]])positions.add(new Option(label,id));
- const hint=E("p",wrap,"league-players-hint","Nenhum número é estimado. Estatísticas de 2026 fornecidas pela ESPN e salvas em cache.");
+ const hint=E("p",wrap,"league-players-hint","Números de 2026 fornecidos pela ESPN. xG e xA são calculados pelo DE LA CAL a partir de cada chute.");
  const list=E("div",wrap,"league-players-results");
  const foot=E("div",wrap,"league-players-footer");
  let records=[],limit=40;
