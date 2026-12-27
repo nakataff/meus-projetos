@@ -1,7 +1,8 @@
 """Enriquece jogadores do Brasileirão 2026 sem inventar estatísticas.
 
 Lê a lista histórica de artilheiros salva localmente e tenta obter identidade,
-imagem, posição e números da edição de 2026 na ESPN.
+imagem, posição e números da edição de 2026 na ESPN. As escalações de cada jogo
+encerrado completam quem já deixou o clube e geram o histórico jogo a jogo.
 Um campo ausente continua ausente; não substituímos por zero.
 """
 from __future__ import annotations
@@ -20,6 +21,8 @@ import unicodedata
 ROOT = Path(__file__).resolve().parent
 CLUBS = ROOT / "clubes-2026.json"
 OUTPUT = ROOT / "player-stats-2026.json"
+GAMES = ROOT / "player-games-2026.json"
+EDITION = ROOT / "brasileirao.json"
 SPORT = "https://site.api.espn.com/apis/site/v2/sports/soccer/bra.1"
 CORE = "https://sports.core.api.espn.com/v2/sports/soccer/leagues/bra.1"
 LOGGER = logging.getLogger("dlc.players")
@@ -42,6 +45,57 @@ TEAM_ALIASES = {
     "sao-paulo": ["sao-paulo", "sao-paulo-fc"],
     "vitoria": ["vitoria", "ec-vitoria"],
 }
+
+
+# Campo salvo -> nomes na ESPN. Só entram métricas do próprio atleta: a ESPN também
+# devolve somas do time em campo (attemptsInBox, attemptsOutBox, goalDifference).
+FIELDS = {
+    "games": ("appearances", "gamesPlayed", "gamesAppeared", "totalAppearances"),
+    "starts": ("starts", "gamesStarted", "startingXI"),
+    "minutes": ("minutes", "minutesPlayed", "totalMinutes"),
+    "goals": ("totalGoals", "goals"),
+    "assists": ("goalAssists", "assists"),
+    "shots": ("totalShots", "shots"),
+    "shotsOnTarget": ("shotsOnTarget",),
+    "headedGoals": ("headedGoals",),
+    "penaltyGoals": ("penaltyKickGoals",),
+    "penaltyShots": ("penaltyKickShots",),
+    "woodwork": ("shotsOnPost",),
+    "bigChancesCreated": ("bigChanceCreated",),
+    "bigChancesMissed": ("bigChanceMissed",),
+    "keyPasses": ("shotAssists",),
+    "touches": ("touches",),
+    "touchesInBox": ("touchesInOppBox",),
+    "progressiveCarries": ("progressiveCarries",),
+    "totalPasses": ("totalPasses", "passes"),
+    "accuratePasses": ("accuratePasses", "passesCompleted"),
+    "crosses": ("totalCrosses",),
+    "accurateCrosses": ("accurateCrosses",),
+    "longBalls": ("totalLongBalls",),
+    "accurateLongBalls": ("accurateLongBalls",),
+    "tackles": ("tackles", "totalTackles"),
+    "tacklesWon": ("effectiveTackles",),
+    "interceptions": ("interceptions",),
+    "clearances": ("clearances", "totalClearance"),
+    "blockedShots": ("blockedShots",),
+    "recoveries": ("recoveries",),
+    "duelsWon": ("duelsWon",),
+    "duelsLost": ("duelsLost",),
+    "foulsCommitted": ("foulsCommitted",),
+    "foulsSuffered": ("foulsSuffered",),
+    "offsides": ("offsides",),
+    "yellowCards": ("yellowCards",),
+    "redCards": ("redCards",),
+    "saves": ("saves", "totalSaves"),
+    "goalsConceded": ("goalsConceded",),
+    "cleanSheets": ("cleanSheets", "cleanSheet"),
+    "penaltiesSaved": ("penaltyKicksSaved",),
+    "bigChanceSaves": ("bigChanceSaves",),
+    "crossesCaught": ("crossesCaught",),
+    "punches": ("punches",),
+}
+GAME_STATS = ("totalGoals", "goalAssists", "totalShots", "shotsOnTarget",
+              "foulsCommitted", "foulsSuffered", "yellowCards", "redCards", "saves")
 
 
 def slug(value: str) -> str:
@@ -112,29 +166,8 @@ def parse_stats(payload: dict) -> dict:
             if name and val is not None and name not in values:
                 values[name] = val
 
-    fields = {
-        "games": ("appearances", "gamesPlayed", "gamesAppeared", "totalAppearances"),
-        "starts": ("starts", "gamesStarted", "startingXI"),
-        "minutes": ("minutes", "minutesPlayed", "totalMinutes"),
-        "goals": ("totalGoals", "goals"),
-        "assists": ("goalAssists", "assists"),
-        "shots": ("totalShots", "shots"),
-        "shotsOnTarget": ("shotsOnTarget",),
-        "yellowCards": ("yellowCards",),
-        "redCards": ("redCards",),
-        "saves": ("saves", "totalSaves"),
-        "cleanSheets": ("cleanSheets",),
-        "foulsCommitted": ("foulsCommitted",),
-        "foulsSuffered": ("foulsSuffered",),
-        "offsides": ("offsides",),
-        "tackles": ("tackles", "totalTackles"),
-        "interceptions": ("interceptions",),
-        "totalPasses": ("totalPasses", "passes"),
-        "accuratePasses": ("accuratePasses", "passesCompleted"),
-        "clearances": ("clearances",),
-    }
     parsed = {}
-    for label, possibilities in fields.items():
+    for label, possibilities in FIELDS.items():
         for alias in possibilities:
             if slug(alias) in values:
                 parsed[label] = values[slug(alias)]
@@ -179,12 +212,26 @@ def find_athlete(athletes: list[dict], name: str):
     return None
 
 
-def fetch_player(name, athlete, prior: dict):
+def fetch_stats(pid: str, teams: list[str]) -> dict:
+    """Soma as passagens por clubes da Série A: a ficha geral traz só a última."""
+    if len(teams) < 2:
+        return parse_stats(request_json(f"{CORE}/seasons/2026/types/1/athletes/{pid}/statistics", attempts=1))
+    total = {}
+    for team in teams:
+        url = f"{CORE}/seasons/2026/types/1/teams/{team}/athletes/{pid}/statistics"
+        for field, value in parse_stats(request_json(url)).items():
+            total[field] = total.get(field, 0) + value
+    return total
+
+
+def fetch_player(name, athlete, prior: dict, teams: list[str]):
     info = {"name": name, "espnId": str(athlete["id"])}
     position = athlete.get("position") or {}
     if isinstance(position, dict):
-        if position.get("displayName"):
+        if position.get("displayName") not in (None, "Unknown"):
             info["position"] = position["displayName"]
+        elif number(prior.get("saves")):
+            info["position"] = "Goalkeeper"
     if athlete.get("jersey"):
         info["number"] = str(athlete["jersey"])
     if athlete.get("age"):
@@ -194,23 +241,120 @@ def fetch_player(name, athlete, prior: dict):
     if (athlete.get("headshot") or {}).get("href"):
         info["photo"] = athlete["headshot"]["href"]
 
-    url = f"{CORE}/seasons/2026/types/1/athletes/{athlete['id']}/statistics"
+    if len(teams) > 1:
+        info["clubs"] = len(teams)
     try:
-        detail = parse_stats(request_json(url, attempts=1))
-        info.update(detail)
+        info.update(fetch_stats(info["espnId"], teams))
     except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
         LOGGER.debug("Sem detalhes da ESPN para %s: %s", name, exc)
+        # 404 é definitivo: a ESPN não tem números desse cadastro (às vezes um
+        # segundo código do mesmo atleta). Herdar pelo nome duplicaria a ficha.
+        if isinstance(exc, HTTPError) and exc.code == 404 or prior.get("espnId") != info["espnId"]:
+            return info
         # Conserva campos validados no cache anterior, se o endpoint falhar.
-        for field in (
-            "games", "starts", "minutes", "goals", "assists", "shots",
-            "shotsOnTarget", "yellowCards", "redCards", "saves",
-            "cleanSheets", "foulsCommitted", "foulsSuffered", "offsides",
-            "tackles", "interceptions", "totalPasses", "accuratePasses",
-            "clearances",
-        ):
+        for field in FIELDS:
             if number(prior.get(field)) is not None:
                 info[field] = prior[field]
     return info
+
+
+def clock_minute(play) -> int:
+    """Minuto do lance, sem os acréscimos ("45'+2'" conta como 45)."""
+    found = re.match(r"\d+", str((play.get("clock") or {}).get("displayValue") or ""))
+    return int(found.group()) if found else 0
+
+
+def read_lineups(summary: dict):
+    """Participação de cada atleta em um jogo: (id, nome, clube ESPN, linha)."""
+    left, entered = {}, {}
+    for play in summary.get("keyEvents") or []:
+        ids = [str(p["athlete"]["id"]) for p in play.get("participants") or [] if p.get("athlete")]
+        kind = (play.get("type") or {}).get("type")
+        if kind == "substitution" and len(ids) == 2:
+            entered[ids[0]] = left[ids[1]] = clock_minute(play)
+        elif kind == "red-card" and ids:
+            left[ids[0]] = clock_minute(play)
+    rows = []
+    for side in summary.get("rosters") or []:
+        for item in side.get("roster") or []:
+            starter = bool(item.get("starter"))
+            if not starter and not item.get("subbedIn"):
+                continue
+            pid = str(item["athlete"]["id"])
+            stats = {x.get("name"): number(x.get("value")) for x in item.get("stats") or []}
+            # Sem o minuto da troca não dá para saber o tempo jogado: fica vazio.
+            known = (starter or pid in entered) and (not item.get("subbedOut") or pid in left)
+            minutes = max(left.get(pid, 90) - (0 if starter else entered[pid]), 1) if known else None
+            rows.append((pid, item["athlete"]["displayName"], str(side["team"]["id"]), [
+                int(side.get("homeAway") == "home"), int(starter), minutes,
+                *(None if stats.get(k) is None else int(stats[k]) for k in GAME_STATS),
+                (item.get("position") or {}).get("abbreviation") if starter else None,
+                str(side["team"]["id"]),
+            ]))
+    return rows
+
+
+def update_games() -> dict:
+    """Lê somente os jogos encerrados que ainda não estão no arquivo."""
+    try:
+        data = json.loads(GAMES.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        data = {"season": 2026, "columns": ["event", "home", "starter", "minutes", *GAME_STATS, "position", "team"],
+                "events": [], "names": {}, "players": {}}
+    known = set(data["events"])
+    matches = json.loads(EDITION.read_text(encoding="utf-8"))["matches"]
+    todo = [m[6] for m in matches if len(m) > 6 and m[3] is not None and m[6] not in known]
+
+    def load(event):
+        try:
+            return event, request_json(f"{SPORT}/summary?event={event}")
+        except (HTTPError, URLError, TimeoutError, ValueError, OSError) as exc:
+            LOGGER.warning("Escalação indisponível para o jogo %s: %s", event, exc)
+            return event, None
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        loaded = list(pool.map(load, todo))
+    for event, summary in loaded:
+        rows = read_lineups(summary) if summary else []
+        if len(rows) < 22:
+            continue
+        for pid, name, team, line in rows:
+            data["names"][pid] = [name, team]
+            data["players"].setdefault(pid, []).append([event, *line])
+        data["events"].append(event)
+    order = {m[6]: i for i, m in enumerate(sorted(
+        (m for m in matches if len(m) > 6), key=lambda m: (m[5][6:10], m[5][3:5], m[5][:2], m[5][11:])))}
+    for rows in data["players"].values():
+        rows.sort(key=lambda row: order.get(row[0], 0))
+    if loaded:
+        GAMES.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    return data
+
+
+def played_for(games: dict, pid) -> list[str]:
+    """Clubes (código ESPN) que o atleta defendeu, na ordem dos jogos."""
+    return list(dict.fromkeys(row[-1] for row in games["players"].get(str(pid), [])))
+
+
+def role(position: str | None, rows: list) -> str | None:
+    """Separa zagueiros de laterais pelo lugar em que foram escalados."""
+    if position != "Defender":
+        return position
+    used = [row[-2] or "" for row in rows]
+    centre = sum(p.startswith("CD") or p == "SW" for p in used)
+    wide = sum(p in ("LB", "RB", "LM", "RM") for p in used)
+    if centre == wide:
+        return position
+    return "Centre-back" if centre > wide else "Full-back"
+
+
+def fetch_bio(pid: str, name: str) -> dict:
+    """Identidade de quem jogou o campeonato, mas não está mais no elenco."""
+    try:
+        bio = request_json(f"{CORE}/seasons/2026/athletes/{pid}", attempts=1)
+    except (HTTPError, URLError, TimeoutError, ValueError, OSError):
+        bio = {}
+    return {**bio, "id": pid, "displayName": name}
 
 
 def update():
@@ -227,6 +371,8 @@ def update():
     if len(catalog) < 15:
         raise ValueError(f"Catálogo ESPN incompleto: {len(catalog)} equipes")
 
+    games = update_games()
+    rosters = {}
     updated = {}
     found_teams = 0
     eligible = 0
@@ -246,6 +392,19 @@ def update():
             LOGGER.warning("Elenco vazio para %s", club_name)
             continue
         found_teams += 1
+        rosters[club_name] = (club, team, athletes)
+
+    # Quem atuou e saiu do elenco entra pelo último clube que defendeu na Série A.
+    listed = {str(a["id"]) for _, _, athletes in rosters.values() for a in athletes}
+    gone = [(pid, name, team) for pid, (name, team) in games["names"].items() if pid not in listed]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        bios = list(pool.map(lambda row: fetch_bio(row[0], row[1]), gone))
+    for (_, _, team_id), bio in zip(gone, bios):
+        for _, team, athletes in rosters.values():
+            if str(team["id"]) == team_id:
+                athletes.append(bio)
+
+    for club_name, (club, team, athletes) in rosters.items():
         before = {
             canonical(p.get("name")): p
             for p in prior.get("teams", {}).get(club_name, {}).get("players", [])
@@ -269,21 +428,26 @@ def update():
         if not matched:
             continue
         records = []
-        with ThreadPoolExecutor(max_workers=3) as pool:
+        with ThreadPoolExecutor(max_workers=5) as pool:
             futures = [
-                pool.submit(fetch_player, name, athlete, previous)
+                pool.submit(fetch_player, name, athlete, previous, played_for(games, athlete["id"]))
                 for name, athlete, previous in matched
             ]
             for f in as_completed(futures):
                 records.append(f.result())
+        for p in records:
+            place = role(p.get("position"), games["players"].get(p["espnId"], []))
+            if place:
+                p["role"] = place
         # Não confunde elenco atual com participação no Brasileirão 2026.
         records = [
             p for p in records
             if canonical(p["name"]) in base_names or (number(p.get("games")) or 0) > 0
         ]
         known = {canonical(p["name"]) for p in records}
+        known_ids = {p["espnId"] for p in records} | listed
         for p in before.values():
-            if canonical(p["name"]) not in known:
+            if canonical(p["name"]) not in known and p.get("espnId") not in known_ids:
                 records.append(p)
                 known.add(canonical(p["name"]))
         records.sort(key=lambda p: canonical(p["name"]))
@@ -302,7 +466,7 @@ def update():
         "source": "ESPN Site (elencos) + Core (estatísticas de 2026)",
         "teams": updated,
     }
-    OUTPUT.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     LOGGER.info(
         "Atualizado: %s clubes, %s jogadores, %s fichas com métricas ESPN",
         found_teams, eligible, with_metrics

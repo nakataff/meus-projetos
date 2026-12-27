@@ -18,7 +18,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: pip install beautifulsoup4==4.12.3
       - run: python de-la-cal/sync.py
       - name: Salvar edição
         run: |
