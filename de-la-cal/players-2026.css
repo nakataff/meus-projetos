@@ -7,14 +7,14 @@
 .players-section-head h3,.player-profile h2,.player-profile h3{font-family:var(--display);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.025em}
 #view .players-section h3,.players-section h3{font:italic 900 clamp(2.3rem,4vw,3.5rem)/1 var(--display);margin:7px 0}
 #view .players-section h3:after{display:none}
-.players-eyebrow{display:block;color:#658b57;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.13em}
-.players-source{font-size:10px;font-weight:700;color:#748775;text-align:right;max-width:230px}
+.players-eyebrow{display:block;color:#4a6f3d;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.13em}
+.players-source{font-size:10px;font-weight:700;color:var(--muted);text-align:right;max-width:230px}
 .players-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px;margin-bottom:15px;background:#f5f8f1;border-radius:10px}
 .players-search,.players-sort,.players-filter{border:1px solid #d0dfc9!important;background:#fff!important;border-radius:8px!important;font-size:12px;font-weight:800;padding:11px 13px!important;outline-offset:2px}
 .players-search{flex:1;min-width:160px}
 .players-sort{min-width:160px;max-width:210px}
 .players-filter{min-width:142px;max-width:190px}
-.players-count{font-size:10px;font-weight:900;color:#79897b;white-space:nowrap;margin-left:auto}
+.players-count{font-size:10px;font-weight:900;color:var(--muted);white-space:nowrap;margin-left:auto}
 .players-list{display:flex;flex-direction:column;border:1px solid #e5e9df;border-radius:12px;overflow:hidden}
 .player-item{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(132px,180px) 20px;align-items:center;gap:13px;
  padding:12px 15px;border-bottom:1px solid #edf0e8;color:#26372b!important;text-decoration:none!important;min-height:78px;background:#fff}
@@ -25,15 +25,15 @@
 .player-avatar{font:italic 900 22px var(--display);color:#55744d}
 .player-item-bio{display:flex;flex-direction:column;gap:5px;min-width:0}
 .player-item-bio strong{font-weight:900;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player-item-bio small{color:#748276;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-item-bio small{color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player-item-numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .player-item-numbers>span{display:flex;align-items:center;flex-direction:column;gap:3px}
 .player-item-numbers b{font:italic 900 25px/1 var(--display)}
-.player-item-numbers small{font:900 9px "DM Sans",sans-serif;color:#78917b}
+.player-item-numbers small{font:900 9px "DM Sans",sans-serif;color:var(--muted)}
 .player-item-numbers span:nth-child(2) b{color:#4e7a2f}
-.player-item-open{font-size:18px;color:#7d9f6c}
-.players-note{font-size:10px;color:#748375;line-height:1.5;margin:14px 0 0}
-.players-empty{padding:18px;font-size:13px;color:#6d806e}
+.player-item-open{font-size:18px;color:#4a6f3d}
+.players-note{font-size:10px;color:var(--muted);line-height:1.5;margin:14px 0 0}
+.players-empty{padding:18px;font-size:13px;color:var(--muted)}
 .player-back{display:inline-flex;align-items:center;gap:8px;color:#385d32;text-decoration:none;font-size:12px;font-weight:900;margin-bottom:20px}
 .player-back:hover{text-decoration:underline}
 .player-hero{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:14px;
@@ -43,21 +43,22 @@
 .player-photo-lg img{object-fit:contain;object-position:bottom center}
 .player-photo-lg .player-avatar{font-size:70px;color:#c5f086}
 .player-hero-info{min-width:0}
+.player-hero .players-eyebrow{color:#b9dba4}
 #view .player-hero h2,.player-hero h2{font:italic 900 clamp(3.1rem,6vw,5.4rem)/.92 var(--display);margin:12px 0 18px;color:#f8fff1}
 .player-tags{display:flex;flex-wrap:wrap;gap:7px}
 .player-tags span{font-size:11px;font-weight:800;color:#def3d4;padding:8px 11px;border:1px solid #849d8566;background:#ffffff0a;border-radius:8px}
 .player-stats,.player-extra-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0 22px}
 .player-stat{border-radius:11px;border:1px solid #e0e9da;background:#f5f9f1;padding:18px 16px;min-height:116px;display:flex;flex-direction:column;gap:10px}
-.player-stat small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.09em;color:#6e866b}
+.player-stat small{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
 .player-stat strong{font:italic 900 clamp(2.4rem,4vw,3.6rem)/1 var(--display);color:#1e3a21}
-.player-stat span{font-size:10px;font-weight:700;color:#789079}
+.player-stat span{font-size:10px;font-weight:700;color:var(--muted)}
 .player-extra{border-top:1px solid #e5ebe0;margin-top:10px;padding-top:20px}
 #view .player-extra h3,#view .player-other h3{font:italic 900 29px var(--display);margin:0 0 15px;display:block}
 #view .player-extra h3:after,#view .player-other h3:after{display:none}
 .player-extra-grid{margin:0 0 24px}
 .player-extra-grid .player-stat{min-height:105px}
 .player-provenance{padding:17px 20px;border:1px solid #dce6d7;background:#f8faf5;border-radius:11px;margin-bottom:23px}
-.player-provenance p{font-size:11px;color:#657a68;margin:5px 0 9px}
+.player-provenance p{font-size:11px;color:var(--muted);margin:5px 0 9px}
 .player-external{font-size:12px;font-weight:900;color:#3b7134;text-decoration:none;display:inline-block;margin-top:8px}
 .player-external:hover{text-decoration:underline}
 .player-other{padding-top:5px}
@@ -114,7 +115,7 @@
 .player-team-highlight{display:flex;min-height:97px;flex-direction:column;gap:7px;justify-content:center;
  padding:15px;border:1px solid #d9e5d2;border-radius:10px;background:#eff7e8;text-decoration:none;color:#244329}
 .player-team-highlight:hover{background:#e5f1d9;border-color:#9cbf74;transform:translateY(-1px)}
-.player-team-highlight small{font-size:9px;font-weight:900;letter-spacing:.09em;color:#5b8357}
+.player-team-highlight small{font-size:9px;font-weight:900;letter-spacing:.09em;color:#4a6f3d}
 .player-team-highlight strong{font:italic 900 24px/1 var(--display);text-transform:uppercase}
 .player-team-highlight span{font-size:11px;font-weight:800;color:#477539}
 @media(max-width:600px){
