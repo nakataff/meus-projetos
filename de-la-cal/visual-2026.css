@@ -1,73 +1,66 @@
 /* DE LA CAL · Visual 2026/27 · editorial football interface */
-:root {
-  --paper: #e9ede6; --ink: #17231e; --muted: #526257;
-  --night: #0b1612; --acid: #c7f35b; --line: #d7dfd4;
-  --surface: #fff; --display: "Barlow Condensed","Arial Narrow",Impact,sans-serif;
-  --ui-shadow: 0 20px 48px rgba(21,43,27,.075);
-}
 html {scroll-behavior:smooth;scroll-padding-top:104px}
 body {
   color:var(--ink); background:var(--paper);
-  background-image: radial-gradient(ellipse at 90% 16%,rgba(151,189,103,.105),transparent 35%);
   font:15px/1.5 "DM Sans",Arial,sans-serif; -webkit-font-smoothing:antialiased;
 }
 [hidden]{display:none!important}
 a,button,select,input{transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease}
-a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5d9424;outline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #4fe07a;outline-offset:3px}
 button,select,input{border-radius:10px}
 a:hover{text-decoration:none}
 main{max-width:1380px;margin:0 auto;padding-left:clamp(16px,4vw,58px);padding-right:clamp(16px,4vw,58px)}
 main{padding-bottom:48px}
 #edition {display:block}
-.panel>small,#view>small{font-size:10px;color:var(--muted);font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+.panel>small,#view>small{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:0;text-transform:none}
 .spread{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(305px,.85fr);gap:18px;align-items:start}
-.panel,article{background:#fff;border:1px solid #d7dfd4;border-radius:15px;padding:clamp(18px,2.5vw,29px);margin:0 0 18px;box-shadow:0 8px 24px #122b1010}
-.panel h2{font:italic 900 37px/1 var(--display);text-transform:uppercase;margin:8px 0 20px;padding:0 0 16px;border-bottom:1px solid #dde5d9}
-.scroll{max-width:100%;overflow-x:auto;scrollbar-color:#bfd2b1 transparent}
+.panel,article{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:clamp(18px,2.5vw,29px);margin:0 0 18px;box-shadow:none}
+.panel h2{font:800 27px/1 var(--display);text-transform:none;margin:8px 0 20px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.scroll{max-width:100%;overflow-x:auto;scrollbar-color:#35513f transparent}
 table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:12px 8px;border-bottom:1px solid #e7ece4;text-align:right}
-th{background:#f4f6f1;color:var(--muted);font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.065em}
+th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{background:var(--raised);color:var(--muted);font-size:12px;font-weight:700;text-transform:none;letter-spacing:0}
 th:first-child{border-radius:6px 0 0 6px}
 th:last-child{border-radius:0 6px 6px 0}
 td{font-size:12px;font-weight:700}
 td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
-tbody tr:hover{background:#f7faef}
-td a{color:#1c2d21;font-weight:900;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
-td a:hover{color:#39702e}
+tbody tr:hover{background:var(--surface)}
+td a{color:var(--ink);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+td a:hover{color:var(--accent)}
 .panel td .crest{margin-right:0;width:27px;height:27px}
-.panel tbody td:nth-child(3){font-weight:900;color:#203d1b}
-.scorer{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:12px 0;border-bottom:1px solid #dde5d9}
-.scorer:before{counter-increment:scorers;content:counter(scorers,decimal-leading-zero);grid-column:1;grid-row:1/3;color:var(--muted);font:900 12px var(--display)}
+.panel tbody td:nth-child(3){font-weight:700;color:var(--ink)}
+.scorer{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.scorer:before{counter-increment:scorers;content:counter(scorers,decimal-leading-zero);grid-column:1;grid-row:1/3;color:var(--muted);font:800 10px var(--display)}
 #goals{counter-reset:scorers}
 .scorer strong{grid-column:2;grid-row:1;min-width:0;font-size:13px;line-height:1.25}
-.scorer small{grid-column:2;grid-row:2;font-size:11px}
-.scorer b{grid-column:3;grid-row:1/3;font:italic 900 28px/1 var(--display);color:#1e3a21}
-.scorer:first-child b{background:var(--acid);color:#1b301b;border-radius:6px;padding:5px 8px}
+.scorer small{grid-column:2;grid-row:2;font-size:12px}
+.scorer b{grid-column:3;grid-row:1/3;font:800 20px/1 var(--display);color:var(--ink)}
+.scorer:first-child b{background:var(--acid);color:var(--ink);border-radius:6px;padding:5px 8px}
 #view{margin:16px 0 48px}
 #view>small{display:block;margin:10px 0}
-#view>h2{font:italic 900 clamp(3rem,5vw,4.7rem)/.95 var(--display);text-transform:uppercase;letter-spacing:-.015em;margin:0 0 24px}
+#view>h2{font:800 clamp(2.16rem,3.5vw,3.38rem)/.95 var(--display);text-transform:none;letter-spacing:-.015em;margin:0 0 24px}
 #view article{min-width:0}
-#view article h3{font:italic 900 30px/1 var(--display);text-transform:uppercase;margin:0 0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view article h3{font:800 22px/1 var(--display);text-transform:none;margin:0 0 15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #view article h3:after{content:"";width:18px;height:4px;flex:none;background:var(--acid);border-radius:4px}
-#view article>a:not(.sc){display:block;padding:13px 0;border-bottom:1px solid #e0e7dc;font-size:12px;font-weight:700;text-decoration:none}
-#view article>a:not(.sc):hover{color:#3f6f22}
+#view article>a:not(.sc){display:block;padding:13px 0;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-decoration:none}
+#view article>a:not(.sc):hover{color:var(--accent)}
 #view.view-detail{min-height:52vh}
-#view.view-detail>div>h2{font:italic 900 32px var(--display)}
+#view.view-detail>div>h2{font:800 23px var(--display)}
 #view.view-detail>div>p{color:var(--muted);font-size:13px}
 #view.view-detail>div>article{margin-bottom:18px}
 #view.view-detail table{min-width:620px}
 #view.view-detail article{overflow-x:auto}
 #view.view-detail article h3{margin-bottom:20px}
 #view.view-detail .club-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;background:none;padding:0;border:0;box-shadow:none;overflow:visible}
-#view.view-detail .club-list>a{border:1px solid #d7dfd4;background:#fff;border-radius:10px;padding:17px 14px;font-weight:900;display:flex;align-items:center;gap:8px;min-height:65px;text-decoration:none}
-#view.view-detail .club-list>a:hover{background:#f4fae7;border-color:#aad36c}
-#view.view-detail label{display:inline-flex;align-items:center;gap:12px;font-weight:800;color:#506252}
-#view input[type=date],#view select{background:#fff;border:1px solid #cfdacd;padding:10px 12px}
-.site-footer{background:#0b1811;color:#dce7d7;padding:24px clamp(16px,4vw,58px);margin-top:0}
+#view.view-detail .club-list>a{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:17px 14px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:65px;text-decoration:none}
+#view.view-detail .club-list>a:hover{background:var(--surface);border-color:var(--line)}
+#view.view-detail label{display:inline-flex;align-items:center;gap:12px;font-weight:800;color:var(--muted)}
+#view input[type=date],#view select{background:var(--surface);border:1px solid var(--line);padding:10px 12px}
+.site-footer{background:var(--tint);color:var(--ink);padding:24px clamp(16px,4vw,58px);margin-top:0}
 .footer-inner{max-width:1264px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.footer-inner strong{font:italic 900 28px var(--display);color:var(--acid)}
-.footer-inner p{font-size:11px;color:#8da293;margin:0}
-.footer-inner a{font-size:12px;text-decoration:none;color:#e1eddc;font-weight:900}
+.footer-inner strong{font:800 20px var(--display);color:var(--acid)}
+.footer-inner p{font-size:12px;color:var(--ink);margin:0}
+.footer-inner a{font-size:12px;text-decoration:none;color:var(--ink);font-weight:700}
 .footer-inner a:hover{color:var(--acid)}
 @media(max-width:1080px){
   .spread{grid-template-columns:minmax(0,1fr) 320px}
@@ -80,7 +73,7 @@ td a:hover{color:#39702e}
   .panel h2{font-size:32px}
   .panel table{min-width:500px}
   td,th{padding:11px 5px}
-  td{font-size:11px}
+  td{font-size:12px}
   #view>h2{font-size:3.3rem}
   .footer-inner{align-items:start;flex-direction:column}
 }
