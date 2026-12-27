@@ -16,7 +16,7 @@ concurrency:
 jobs:
   jogadores:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Buscar dados ESPN dos jogadores
@@ -27,8 +27,8 @@ jobs:
         run: python de-la-cal/sync_world.py
       - name: Buscar fotos gratuitas que ainda faltam
         continue-on-error: true
-        timeout-minutes: 10
-        run: python de-la-cal/sync_photos.py 60
+        timeout-minutes: 14
+        run: python de-la-cal/sync_photos.py 120
       - name: Salvar jogadores atualizados
         run: |
           git add de-la-cal/ligas de-la-cal/player-stats-2026.json de-la-cal/player-games-2026.json de-la-cal/player-photos-2026.json
