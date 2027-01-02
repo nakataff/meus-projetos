@@ -40,3 +40,15 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  .dlq-back{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:7px 14px 7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--txt);font-size:12px;font-weight:800}
  .dlq-back:hover{border-color:var(--accent)}
 }
+
+/* Topo compacto no celular: o conteúdo começa logo na primeira tela. */
+@media(max-width:770px){
+ .hero{padding:14px 0 8px}
+ .hero .hero-logo,.hero .eyebrow{display:none}
+ .hero h1{font-size:24px;margin:0 0 3px}
+ .hero p{font-size:12px;line-height:1.45}
+ .tabs{margin:10px 0 14px}
+ [data-page="game"] #pageContent{padding-top:12px}
+ /* Nestas páginas o próprio conteúdo já abre com o nome do time, atleta ou jogo. */
+ [data-page="team"] .hero,[data-page="player"] .hero,[data-page="game"] .hero{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

@@ -9,7 +9,7 @@ ATL:['Atlanta Hawks','hawks.webp'],BOS:['Boston Celtics','boston.webp'],BKN:['Br
 DAL:['Dallas Mavericks','mavericks.webp'],DEN:['Denver Nuggets','denver.webp'],DET:['Detroit Pistons','pistons.webp'],GSW:['Golden State Warriors','gsw.webp'],HOU:['Houston Rockets','rockets.webp'],IND:['Indiana Pacers','pacers.webp'],
 LAC:['LA Clippers','clippers.webp'],LAL:['Los Angeles Lakers','lakers.webp'],MEM:['Memphis Grizzlies','grizzlies.webp'],MIA:['Miami Heat','heat.webp'],MIL:['Milwaukee Bucks','bucks.webp'],MIN:['Minnesota Timberwolves','timberwolves.webp'],NOP:['New Orleans Pelicans','pelicans.webp'],
 NYK:['New York Knicks','knicks.webp'],OKC:['Oklahoma City Thunder','okc.webp'],ORL:['Orlando Magic','magic.webp'],PHI:['Philadelphia 76ers','76ers.webp'],PHX:['Phoenix Suns','suns.webp'],POR:['Portland Trail Blazers','portland.webp'],
-SAC:['Sacramento Kings','kings.webp'],SAS:['San Antonio Spurs','spurs.webp'],TOR:['Toronto Raptors','raptors.webp'],UTA:['Utah Jazz','jazz.webp'],WAS:['Washington Wizards','wizards.webp']
+SAC:['Sacramento Kings','kings.webp'],SAS:['San Antonio Spurs','spurs.webp'],TOR:['Toronto Raptors','raptors.webp'],UTA:['Utah Jazz','jazz-light.webp'],WAS:['Washington Wizards','wizards.webp']
 };
 export const STORAGE='quadra_nba_2026_27_v1',SETTINGS='quadra_nba_settings_v1',EXTRAS='quadra_nba_extra_2026_27_v1';
 export const $=s=>document.querySelector(s);
