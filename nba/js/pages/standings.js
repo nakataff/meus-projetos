@@ -7,7 +7,9 @@ const divisions={Leste:EAST,Oeste:WEST};
 const conferenceOf=team=>Object.values(EAST).some(c=>c.includes(team))?'Leste':'Oeste';
 const divisionOf=team=>Object.keys(EAST).find(c=>EAST[c].includes(team))||
  Object.keys(WEST).find(c=>WEST[c].includes(team))||'—';
-let board=null,scope='general',division='all',focus=new URLSearchParams(location.search).get('time')||'';
+const query=new URLSearchParams(location.search),focus=query.get('time')||'';
+let board=null,scope=['east','west','divisions'].includes(query.get('ver'))?query.get('ver'):'general';
+let division=divisions[(query.get('divisao')||'').split(':')[0]]?.[(query.get('divisao')||'').split(':')[1]]?query.get('divisao'):'all';
 let includeLive=true; // Projeção independente do histórico finalizado
 let teamsPlaying=new Set();
 
@@ -129,6 +131,12 @@ function render(){
  esc(x.label)+'</option>').join('')+'</select></div>':'')+
  grouped+'<p class="standings-note">A classificação considera os resultados finais importados e os jogos recém-encerrados confirmados no placar, mesmo antes da sincronização do GitHub. A opção de projeção soma temporariamente jogos em andamento, sem contar empates como vitórias. ÚLT. 5 exibe apenas partidas encerradas. Pré-temporada e playoffs ficam de fora. A NBA aplica critérios oficiais de desempate adicionais.</p>';
 }
+function syncURL(){
+ const url=new URL(location.href);
+ if(scope==='general')url.searchParams.delete('ver');else url.searchParams.set('ver',scope);
+ if(scope!=='divisions'||division==='all')url.searchParams.delete('divisao');else url.searchParams.set('divisao',division);
+ history.replaceState(null,'',url.pathname+url.search);
+}
 async function load(force=false){
  root.innerHTML='<div class="filler">Carregando a classificação da temporada…</div>';
  try{
@@ -147,11 +155,11 @@ async function load(force=false){
 }
 root.addEventListener('click',e=>{
  const scopeBtn=e.target.closest('[data-standings-scope]');
- if(scopeBtn){scope=scopeBtn.dataset.standingsScope;render();return;}
+ if(scopeBtn){scope=scopeBtn.dataset.standingsScope;syncURL();render();return;}
  if(e.target.closest('#standingsRefresh')){load(true);window.QUADRA_LIVE_REFRESH?.();return;}
 });
 root.addEventListener('change',e=>{
- if(e.target.id==='standingsDivision'){division=e.target.value;render();return;}
+ if(e.target.id==='standingsDivision'){division=e.target.value;syncURL();render();return;}
  if(e.target.id==='standingsIncludeLive'){includeLive=e.target.checked;render();}
 });
 window.addEventListener('quadra:live-update',()=>{if(board)render();});

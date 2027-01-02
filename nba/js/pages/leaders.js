@@ -34,7 +34,7 @@ let selectedRounds=new Set(
  (query.get('rodadas')||'').split(',').filter(x=>/^\d+$/.test(x)&&Number(x)>0&&Number(x)<=82).map(Number)
 ),roundData=null,roundPromise=null,roundError='',openFilter='';
 let lastRoundRefresh=0;
-let minimum=['1','3','5','10','20'].includes(query.get('min'))?query.get('min'):'half',search='',followingOnly=false,limit=30,board=null;
+let minimum=['1','3','5','10','20'].includes(query.get('min'))?query.get('min'):'half',search=(query.get('busca')||'').toLocaleLowerCase('pt-BR').trim(),followingOnly=query.get('sigo')==='1',limit=Math.min(600,Math.max(30,Number.parseInt(query.get('mostrar'),10)||30)),board=null;
 let refreshPending=false,lastDataSignature='',recentSyncPending=false,lastRecentScan=0;
 const recentFinals=new Map(),finalAttempts=new Map();
 const FINAL_RETRY_MS=10000,FINAL_FAST_ATTEMPTS=6;
@@ -359,6 +359,10 @@ function syncURL(){
  if(minimum==='half')url.searchParams.delete('min');else url.searchParams.set('min',minimum);
  if(selectedRounds.size)url.searchParams.set('rodadas',[...selectedRounds].sort((a,b)=>a-b).join(','));
  else url.searchParams.delete('rodadas');
+ // Busca e tamanho da lista também voltam iguais ao sair de um perfil.
+ if(search)url.searchParams.set('busca',search);else url.searchParams.delete('busca');
+ if(followingOnly)url.searchParams.set('sigo','1');else url.searchParams.delete('sigo');
+ if(limit>30)url.searchParams.set('mostrar',limit);else url.searchParams.delete('mostrar');
  url.searchParams.delete('time');url.searchParams.delete('times');
  if(selectedTeams.size===1)url.searchParams.set('time',[...selectedTeams][0]);
  else if(selectedTeams.size>1)url.searchParams.set('times',[...selectedTeams].sort().join(','));
@@ -558,7 +562,8 @@ function renderResults(){
 
 function viewTabs(){
  return '<nav class="tabs dlq-injury-tabs" aria-label="Jogadores">'+[['ranking','Ranking'],['lesionados','Lesionados']].map(([key,label])=>
-  '<button type="button" class="tab'+(view===key?' active':'')+'" data-player-view="'+key+'" aria-pressed="'+(view===key)+'">'+label+'</button>').join('')+'</nav>';
+  '<button type="button" class="tab'+(view===key?' active':'')+'" data-player-view="'+key+'" aria-pressed="'+(view===key)+'">'+label+'</button>')
+  .join('<a class="tab" href="'+esc(asset('draft/'))+'">Novatos</a>')+'</nav>';
 }
 function renderInjuryList(){
  const target=$('#dlqInjuryResults');if(!target)return;
@@ -655,7 +660,7 @@ root.addEventListener('click',e=>{
  if(only){applyFilter('rounds',Number(only.dataset.leadersOnly),true);return;}
  const teamOnly=e.target.closest('[data-leaders-only-team]');
  if(teamOnly){applyFilter('teams',teamOnly.dataset.leadersOnlyTeam,true);return;}
- if(e.target.closest('#leadersLoadMore')){limit+=30;renderResults();return;}
+ if(e.target.closest('#leadersLoadMore')){limit+=30;syncURL();renderResults();return;}
  if(e.target.closest('#leadersRefresh')){
   refreshLeaders(true);syncRecentFinals(true);
   if(selectedRounds.size||minimum==='half')loadRoundData(true);
@@ -697,7 +702,7 @@ root.addEventListener('click',e=>{
 root.addEventListener('input',e=>{
  if(e.target.id==='dlqInjurySearch'){injurySearch=e.target.value;renderInjuryList();return;}
  if(e.target.id==='leadersSearch'){
-  search=e.target.value.toLocaleLowerCase('pt-BR').trim();limit=30;renderResults();
+  search=e.target.value.toLocaleLowerCase('pt-BR').trim();limit=30;syncURL();renderResults();
  }
 });
 root.addEventListener('change',e=>{
@@ -712,7 +717,7 @@ root.addEventListener('change',e=>{
  const teamTick=e.target.closest('[data-leaders-team]');
  if(teamTick){applyFilter('teams',teamTick.dataset.leadersTeam);return;}
  if(e.target.id==='leadersMinimum'){minimum=e.target.value;limit=30;syncURL();render();}
- if(e.target.id==='leadersFollowing'){followingOnly=e.target.checked;limit=30;renderResults();}
+ if(e.target.id==='leadersFollowing'){followingOnly=e.target.checked;limit=30;syncURL();renderResults();}
 });
 window.addEventListener('quadra:refresh',()=>{if(board)renderResults();});
 

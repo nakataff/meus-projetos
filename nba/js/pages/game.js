@@ -9,7 +9,7 @@ import {leadTimeline,renderLeadChart,selectLeadPoint} from '../lead-chart.mjs?v=
 const id=qs('id')||'',hint=qs('data')||'',root=$('#pageContent');
 setupShared('games','Centro da partida','Escalações, estatísticas e seu diário pessoal de basquete.');
 let injuryReport=null, leadPoints=[], leadSignature='';
-let game=null,boxes={},box=null,probable={},rosters={},tab='resumo';
+let game=null,boxes={},box=null,probable={},rosters={},tab=['quadra','quintetos','stats','avaliar'].includes(qs('aba'))?qs('aba'):'resumo';
 let statsSort='rating',statsAsc=false;
 let statsTeam='both'; // No mobile, Ambos mostra ranking misto das duas franquias.
 let statsDetail=false;
@@ -470,6 +470,12 @@ function overviewHtml(current,statsReady){
  '<button type="button" class="btn accent" data-open-tab="avaliar">'+(saved.watched?'Ver minha avaliação':'Avaliar partida')+' →</button></div>';
 }
 function tabs(){return '<nav class="tabs">'+[['resumo','Resumo'],['quadra','🏀 Quadra 2D'],['quintetos','Escalações'],['stats','Estatísticas'],['avaliar','Minha avaliação']].map(([key,label])=>'<button class="tab '+(tab===key?'active':'')+'" data-tab="'+key+'">'+label+'</button>').join('')+'<button type="button" class="tab comparison-tab" data-open-comparison'+(comparisonPlayers().length<2?' disabled':'')+'>⇄ Comparar jogadores</button></nav>';}
+// A aba fica no endereço para o voltar do navegador abrir a mesma tela.
+function syncURL(){
+ const url=new URL(location.href);
+ if(tab==='resumo')url.searchParams.delete('aba');else url.searchParams.set('aba',tab);
+ history.replaceState(null,'',url.pathname+url.search);
+}
 function stopCourt(){
  ++courtSession;
  if(courtController){courtController.destroy();courtController=null;}
@@ -720,7 +726,7 @@ root.addEventListener('click',e=>{
  }
  if(e.target.closest('[data-toggle-stats-direction]')){statsAsc=!statsAsc;draw();return;}
  if(e.target.closest('[data-toggle-stats-detail]')){statsDetail=!statsDetail;draw();return;}
- const t=e.target.closest('[data-tab],[data-open-tab]');if(t){tab=t.dataset.tab||t.dataset.openTab;draw();return;}
+ const t=e.target.closest('[data-tab],[data-open-tab]');if(t){tab=t.dataset.tab||t.dataset.openTab;syncURL();draw();return;}
  const r=e.target.closest('[data-player-rating]');if(r){ratePlayer(r.dataset.playerRating,r.dataset.playerTeam);return;}
  const m=e.target.closest('[data-mvp]');if(m){setExtraGroup('gameMvp',game.id,String(m.dataset.mvp));draw();toast('MVP da partida escolhido!');return;}
 });

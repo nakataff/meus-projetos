@@ -29,3 +29,14 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  .dlq-search-open span,.dlq-search-open kbd{display:none}
 }
 @media(min-width:1200px){.dlq-top.top{grid-template-columns:160px minmax(0,1fr) 230px;gap:18px}}
+
+/* Voltar: no topo no computador, na barra inferior no celular. */
+.dlq-back{display:none}
+.dlq-dock.has-back{grid-template-columns:36px 1fr 1fr 1fr;gap:4px}
+.dlq-dock.has-back .dlq-dock-home{grid-column:3}.dlq-dock.has-back .dlq-dock-profile{grid-column:4}
+.dlq-dock-back{display:flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:9px;background:transparent;color:var(--txt);font-size:11px;min-height:36px}
+.dlq-dock.has-back.is-collapsed{width:212px}.dlq-dock.is-collapsed .dlq-dock-back span{display:none}
+@media(min-width:771px){
+ .dlq-back{display:inline-flex;align-items:center;gap:5px;margin-top:14px;padding:7px 14px 7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--txt);font-size:12px;font-weight:800}
+ .dlq-back:hover{border-color:var(--accent)}
+}

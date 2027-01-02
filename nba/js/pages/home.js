@@ -121,6 +121,7 @@ function render(){
  '<div class="grid leaders-home-shortcuts">'+
  '<a class="card link" href="'+path('equipes/')+'"><div class="caps">Explore</div><h3>🏀 As 30 franquias</h3><p>Conferências, elencos e próximos confrontos.</p></a>'+
  '<a class="card link" href="'+path('melhores/')+'"><div class="caps">Temporada</div><h3>🏅 Melhores jogadores</h3><p>Rankings, recordes e NOTA DLQ.</p></a>'+
+ '<a class="card link" href="'+path('draft/')+'"><div class="caps">Draft 2026</div><h3>🌟 Novatos</h3><p>Os melhores de cada quesito e a pick de cada um.</p></a>'+
  '<a class="card link" href="'+path('perfil/')+'"><div class="caps">Sua jornada</div><h3>☆ Meu perfil</h3><p>Jogos assistidos, conquistas e seus favoritos.</p></a></div>';
 }
 root.innerHTML='<div class="filler">Carregando próximos jogos…</div>';
