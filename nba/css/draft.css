@@ -1,0 +1,22 @@
+/* Novatos do Draft: reaproveita os blocos da página de recordes. */
+.draft-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin:0 0 24px}
+.draft-tools label{display:grid;gap:5px;font-size:11px;font-weight:800;color:var(--muted)}
+.draft-pick{position:relative;z-index:2;font-size:11px;font-weight:900;color:#101722;background:#ffb67c;border-radius:6px;padding:3px 7px}
+.draft-tile.records-tile .records-tile-name{max-width:60%}
+.draft-row{display:grid;grid-template-columns:34px 58px minmax(0,1fr) 84px;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid #2c3d50}
+.draft-row.is-order{grid-template-columns:58px minmax(0,1fr) auto}
+.draft-row:nth-child(even){background:#162234}.draft-row:last-child{border-bottom:0}
+.draft-number{text-align:center;border:1px solid #ff954980;border-radius:9px;padding:6px 2px;background:#ff95491a}
+.draft-number b{display:block;font-size:17px;line-height:1.1;color:#ffb67c;font-variant-numeric:tabular-nums}
+.draft-number small{font-size:10px;color:#bdcbe0}
+.records-player small.draft-origin{display:block;color:#8fa3ba}
+.draft-line{display:flex;gap:16px;text-align:center}
+.draft-line b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.draft-line small{font-size:10px;color:#9fb2c7}
+@media(min-width:1000px){.records-grid:has(.draft-tile){grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:620px){
+ .draft-tools{gap:8px;margin-bottom:12px}.draft-tools label{width:100%;grid-template-columns:auto 1fr;align-items:center;gap:10px}
+ .draft-row{grid-template-columns:24px 46px minmax(0,1fr) 56px;gap:8px;padding:11px 9px}
+ .draft-row.is-order{grid-template-columns:46px minmax(0,1fr) auto}
+ .draft-number b{font-size:14px}.draft-number small{font-size:9px}
+ .draft-line{gap:9px}.draft-line b{font-size:13px}
+}

@@ -14,8 +14,8 @@ setupShared('teams',valid?name(code):'Equipe não encontrada',
 const groups={...EAST,...WEST};
 const division=Object.keys(groups).find(d=>groups[d].includes(code))||'';
 const conf=Object.values(EAST).some(list=>list.includes(code))?'Leste':'Oeste';
-let roster=[],teamStats=null,standings=null,games=[],active='resumo',injuryReport=null,transactions=null,transactionsReady=false,
- phase='regular',sortBy='pts',sortAsc=false,statError='',rosterReady=false,gamesLoaded=false,gamesError=false,gamesPromise=null,recentLimit=10;
+let roster=[],teamStats=null,standings=null,games=[],active=['estatisticas','elenco','movimentacoes','titulares','jogos','notas'].includes(qs('aba'))?qs('aba'):'resumo',injuryReport=null,transactions=null,transactionsReady=false,
+ phase=qs('fase')==='preseason'?'preseason':'regular',sortBy='pts',sortAsc=false,statError='',rosterReady=false,gamesLoaded=false,gamesError=false,gamesPromise=null,recentLimit=10;
 
 const n=x=>Number.isFinite(Number(x))?Number(x):0;
 const fmt=x=>Number.isFinite(x)?x.toFixed(1).replace('.',','):'—';
@@ -280,6 +280,13 @@ function draw(){
  }
  root.innerHTML=content;
 }
+// A aba fica no endereço para o voltar do navegador abrir a mesma tela.
+function syncURL(){
+ const url=new URL(location.href);
+ if(active==='resumo')url.searchParams.delete('aba');else url.searchParams.set('aba',active);
+ if(phase==='regular')url.searchParams.delete('fase');else url.searchParams.set('fase',phase);
+ history.replaceState(null,'',url.pathname+url.search);
+}
 function loadExtras(){
  if(!valid)return Promise.resolve();
  if(gamesPromise)return gamesPromise;
@@ -297,11 +304,11 @@ root.addEventListener('click',e=>{
  if(e.target.closest('[data-retry-games]')){loadExtras();draw();return;}
  if(e.target.closest('[data-more-results]')){recentLimit+=10;draw();return;}
  const tab=e.target.closest('[data-tab]');
- if(tab){active=tab.dataset.tab;draw();if(active==='jogos'&&!gamesLoaded)loadExtras();return;}
+ if(tab){active=tab.dataset.tab;syncURL();draw();if(active==='jogos'&&!gamesLoaded)loadExtras();return;}
  const movementFilter=e.target.closest('[data-move-filter]');
   if(movementFilter){filterTransactions(root,movementFilter.dataset.moveFilter);return;}
   const changePhase=e.target.closest('[data-phase]');
- if(changePhase){phase=changePhase.dataset.phase;draw();return;}
+ if(changePhase){phase=changePhase.dataset.phase;syncURL();draw();return;}
  if(e.target.closest('#teamSortDirection')){sortAsc=!sortAsc;draw();return;}
  const sort=e.target.closest('[data-team-stat]');
  if(sort){if(sortBy===sort.dataset.teamStat)sortAsc=!sortAsc;else{sortBy=sort.dataset.teamStat;sortAsc=false;}draw();return;}
